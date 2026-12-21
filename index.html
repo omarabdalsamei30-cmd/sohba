@@ -173,7 +173,7 @@
   <label class="ear"><input type="checkbox" id="auto">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
     <span id="lEar"></span></label>
-  <span class="ver">v9 · 21.12 23:45</span>
+  <span class="ver">v10 · 22.12 00:15</span>
 </header>
 
 <section class="pair">
@@ -209,7 +209,7 @@
     <button class="turn me" id="tMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
   </div>
   <div id="gTap"></div>
-  <div class="ver">v9 · 21.12 23:45</div>
+  <div class="ver">v10 · 22.12 00:15</div>
 </div>
 
 <main id="log">
@@ -308,14 +308,22 @@ $("#auto").onchange = () => localStorage.setItem("lens-auto", $("#auto").checked
 
 // ---------- translation (free, no key): Google first (gives pronunciation), MyMemory as backup ----------
 async function translate(text, from, to) {
-  try {
-    const u = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=rm&sl=" + from + "&tl=" + to + "&q=" + encodeURIComponent(text);
-    const j = await (await fetch(u)).json();
-    const parts = j[0] || [];
-    const out = parts.filter(p => p[0]).map(p => p[0]).join("");
-    const rm = parts.find(p => p[0] == null && (p[2] || p[3])) || [];
-    if (out) return { text: out, rmTo: rm[2] || "", rmFrom: rm[3] || "" };
-  } catch (e) {}
+  let best = null;
+  for (const client of ["gtx", "dict-chrome-ex"]) {          // if Google blocks one door, the other usually still opens
+    try {
+      const u = "https://translate.googleapis.com/translate_a/single?client=" + client + "&dt=t&dt=rm&sl=" + from + "&tl=" + to + "&q=" + encodeURIComponent(text);
+      const j = await (await fetch(u)).json();
+      const parts = j[0] || [];
+      const out = parts.filter(p => p[0]).map(p => p[0]).join("");
+      const rm = parts.find(p => p[0] == null && (p[2] || p[3])) || [];
+      if (!out) continue;
+      const r = { text: out, rmTo: rm[2] || "", rmFrom: rm[3] || "" };
+      const needRm = from === "fa" || to === "fa";
+      if (!needRm || (to === "fa" ? r.rmTo : r.rmFrom)) return r;   // has the pronunciation we need for tashkeel
+      best = best || r;
+    } catch (e) {}
+  }
+  if (best) return best;
   try {
     const u = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + from + "|" + to;
     const j = await (await fetch(u)).json();
@@ -539,9 +547,17 @@ function errText(code) {
 }
 // Listen once in one language. onLive(text) while words come, onEnd(text, error) once at the end.
 const PAUSE = 1000;                              // ms of quiet after words before we translate
+let HOLD = null;                                 // the listener that has opened the mic and not let go yet
+const micHeld = () => HOLD && !HOLD.ended;
+function micFree() {                             // stop it and wait (max 1 s) until iPhone gives the mic back
+  if (micHeld()) { try { HOLD.cancel(); } catch (e) {} }
+  const t0 = Date.now();
+  return new Promise(res => { const chk = () => (!micHeld() || Date.now() - t0 > 1000) ? res() : setTimeout(chk, 50); chk(); });
+}
 function hear(lang, onLive, onEnd, dbg) {
   dbg = dbg || (() => {});
   const r = new SR();
+  const busy = micHeld() ? micFree() : null;     // free mic: start at once, still inside the tap (iPhone needs that)
   r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
   let text = "", err = "", over = false, quiet = null, opened = false;
   const finish = () => { if (over) return; over = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(dead); onEnd(text.trim(), err); };
@@ -557,12 +573,13 @@ function hear(lang, onLive, onEnd, dbg) {
     if (all.trim()) { text = all; onLive(text); clearTimeout(quiet); quiet = setTimeout(doneNow, PAUSE); }   // a short pause after words = done
   };
   r.onerror = e => { dbg('error', e.error); if (e.error !== "aborted") err = e.error; if (e.error !== "no-speech") finish(); };
-  r.onend = finish;
+  r.onend = () => { r.ended = true; finish(); };
   const cap = setTimeout(() => { try { r.stop(); } catch (e) {} setTimeout(finish, 900); }, 20000);   // never more than 20 s
   const dead = setTimeout(() => { if (!opened) { err = err || "mic-dead"; try { r.abort(); } catch (e) {} finish(); } }, 6000);
-  try { r.start(); } catch (e) { err = "mic-dead"; finish(); }
+  const go = () => { if (over) { r.ended = true; return; } if (micHeld()) { micFree().then(go); return; } r.began = true; HOLD = r; try { r.start(); } catch (e) { err = "mic-dead"; r.ended = true; finish(); } };
+  busy ? busy.then(go) : go();
   r.finishNow = () => { if (text.trim()) doneNow(); };
-  r.cancel = () => { over = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(dead); try { r.abort(); } catch (e) {} };
+  r.cancel = () => { over = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(dead); try { r.abort(); } catch (e) {} if (!r.began) r.ended = true; };
   return r;
 }
 
@@ -683,7 +700,10 @@ function gListen() {
 }
 async function gStart() {
   if (!SR) { $("#hint").textContent = T().noSR; return; }
-  if (rec) rec.abort();
+  if (rec) { try { rec.cancel ? rec.cancel() : rec.abort(); } catch (e) {} rec = null; }
+  if (G.rec) { try { G.rec.cancel(); } catch (e) {} G.rec = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  G.speaking = false;
   G.on = true; G.stage = "him"; G.misses = 0; G.needTap = false; G.started = false; G.paused = false; $("#gLog").innerHTML = "";
   refresh();
   $("#glass").classList.add("on");
@@ -691,8 +711,10 @@ async function gStart() {
   try { navigator.wakeLock.request("screen").then(l => { G.lock = l; }).catch(() => {}); } catch (e) {}   // keep the screen awake
 }
 function gStop() {
-  G.on = false;
-  const r = G.rec; G.rec = null; if (r) r.abort();
+  G.on = false; G.speaking = false; G.paused = false; G.needTap = false;
+  const r = G.rec; G.rec = null; if (r) { try { r.cancel ? r.cancel() : r.abort(); } catch (e) {} }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  $("#gLive").textContent = ""; $("#gStat").textContent = "";
   $("#glass").classList.remove("on"); $("#gDot").className = "off";
   if (G.lock) { G.lock.release().catch(() => {}); G.lock = null; }
 }
@@ -705,12 +727,13 @@ $("#glass").onclick = e => {                     // tap on the screen = listen a
 function gTurn(stage) {                          // a tap is also what lets iPhone open the mic again
   if (G.rec && G.stage === stage && G.rec.finishNow && $("#gLive").className !== "wait") { G.rec.finishNow(); return; }   // same button again = I'm done, translate now
   G.stage = stage; G.misses = 0; G.needTap = false;
-  const r = G.rec; G.rec = null; if (r) r.abort();
+  const r = G.rec; G.rec = null; if (r) { try { r.cancel ? r.cancel() : r.abort(); } catch (e) {} }
   $("#gLive").textContent = ""; gListen();
 }
 $("#tHim").onclick = () => G.on && gTurn("him");
 $("#tMe").onclick = () => G.on && gTurn("me");
 document.addEventListener("visibilitychange", async () => {
+  if (G.on && document.visibilityState === "visible") { const r = G.rec; G.rec = null; if (r) { try { r.cancel(); } catch (e) {} } G.needTap = false; gListen(); }
   if (G.on && document.visibilityState === "visible" && !G.lock) { try { G.lock = await navigator.wakeLock.request("screen"); } catch (e) {} }
 });
 

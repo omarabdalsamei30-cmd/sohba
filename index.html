@@ -207,7 +207,7 @@
   <label class="ear"><input type="checkbox" id="auto">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
     <span id="lEar"></span></label>
-  <span class="ver">v15 · 22.12 · ElevenLabs</span>
+  <span class="ver">v16 · 22.12 · ElevenLabs</span>
 </header>
 
 <section class="pair">
@@ -243,7 +243,7 @@
     <button class="turn me" id="tMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
   </div>
   <div id="gTap"></div>
-  <div class="ver">v15 · 22.12 · ElevenLabs</div>
+  <div class="ver">v16 · 22.12 · ElevenLabs</div>
 </div>
 
 <main id="log">
@@ -480,16 +480,31 @@ function unlockAudio() {
 const EVOICE = { ar:"68MRVrnQAt8vLbu0FCzw", tr:"tILIOdKERNNbBHVEXk7I", fa:"RBEKbcQ62sKk2tsmPsAU", en:"tILIOdKERNNbBHVEXk7I", de:"tILIOdKERNNbBHVEXk7I" };
 const eKey = () => localStorage.getItem("sohba-eleven") || "";
 let elevenOff = 0;
+// the free plan can't use library voices through the API, so fall back to ElevenLabs' own built-in voices
+const EBASE = { ar:"JBFqnCBsd6RMkjVDRZzb", tr:"JBFqnCBsd6RMkjVDRZzb", fa:"EXAVITQu4vr4xnSDxMaL", en:"JBFqnCBsd6RMkjVDRZzb", de:"JBFqnCBsd6RMkjVDRZzb" };
 async function elevenAudio(text, code, key) {
+  if (localStorage.getItem("sohba-eleven-base") !== "1") {
+    try { return await elevenOnce(text, code, key, EVOICE[code]); }
+    catch (e) { if (e.why !== "plan") throw e; localStorage.setItem("sohba-eleven-base", "1"); }
+  }
+  return elevenOnce(text, code, key, EBASE[code]);
+}
+async function elevenOnce(text, code, key, voice) {
   const model = code === "fa" ? "eleven_v3" : "eleven_flash_v2_5";     // Persian only in v3
-  const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + EVOICE[code] + "?output_format=mp3_44100_64", {
+  const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voice + "?output_format=mp3_44100_64", {
     method: "POST", headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },
     body: JSON.stringify({ text, model_id: model, language_code: code }) });
   if (r.status === 401) {
     const j = await r.json().catch(() => ({})), st = (j.detail || {}).status || "";
     throw Object.assign(new Error("key"), { why: st === "invalid_api_key" ? "key" : st.includes("quota") ? "credit" : "perm" });
   }
-  if (r.status === 402 || r.status === 429) throw Object.assign(new Error("credit"), { why: "credit" });
+  if (r.status === 402 || r.status === 403 || r.status === 400) {
+    const j = await r.json().catch(() => ({})), d = JSON.stringify(j).toLowerCase();
+    if (/paid_plan|library|subscription|plan_required|free/.test(d)) throw Object.assign(new Error("plan"), { why: "plan" });
+    if (r.status === 402) throw Object.assign(new Error("credit"), { why: "credit" });
+    throw Object.assign(new Error("http " + r.status), { why: "net", msg: (j.detail && (j.detail.message || j.detail)) || "" });
+  }
+  if (r.status === 429) throw Object.assign(new Error("credit"), { why: "credit" });
   if (!r.ok) throw Object.assign(new Error("http " + r.status), { why: "net" });
   return URL.createObjectURL(await r.blob());
 }
@@ -512,6 +527,7 @@ function speak(text, code) {
         if (e.why === "credit") { elevenOff = Date.now() + 10 * 60000; $("#hint").textContent = T().eNoCredit; }
         if (e.why === "key") { $("#hint").textContent = T().eBad; }
         if (e.why === "perm") { $("#hint").textContent = T().ePerm; }
+        if (e.why === "net") { $("#hint").textContent = "ElevenLabs: " + (e.msg || e.message); }
         over = true; G.speaking = false;                    // fall back to the phone's own voice
         phoneSpeak(text, code).then(res);
       });
@@ -535,11 +551,11 @@ function phoneSpeak(text, code) {
       a.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + code + "&q=" + encodeURIComponent(text.slice(0, 190));
       a.play().catch(() => { $("#hint").textContent = T().noVoice; done(); });
     };
-    if (!window.speechSynthesis) { useAudio(); return; }
+    if (!window.speechSynthesis || code !== "fa") { useAudio(); return; }   // Google audio is clearer than the phone voice
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(code));
     const u = new SpeechSynthesisUtterance(text);
     if (v) u.voice = v;
-    u.lang = LANGS[code].speech; u.rate = .92; u.volume = 1;
+    u.lang = LANGS[code].speech; u.rate = 1; u.volume = 1;
     const t0 = Date.now();
     const noFa = () => { $("#hint").textContent = T().noFa; $("#gStat").textContent = T().noFa; done(); };
     // Google has no Persian voice, so Persian can only come from the phone itself

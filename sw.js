@@ -1,6 +1,6 @@
 // Sohba offline copy: the app opens even when the connection drops.
 // Network first (so a new version shows at once), the saved copy when the network fails.
-const CACHE = "sohba-v12";
+const CACHE = "sohba-v13";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

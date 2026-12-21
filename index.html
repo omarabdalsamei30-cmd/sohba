@@ -133,7 +133,17 @@
   #gLog { flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; overflow:hidden; padding-top:12px; }
   #gLog .msg { background:#0B120E; }
   #gLog .msg:not(:last-child) { opacity:.4; }
-  #gLive { min-height:28px; text-align:center; font-size:18px; margin-top:12px; }
+  #gLive { min-height:64px; text-align:center; font-size:24px; line-height:1.45; margin-top:12px; color:var(--text); }
+  #gLive.wait { color:var(--muted); font-size:18px; animation:breathe 1.6s ease-in-out infinite; }
+  #live { display:none; margin:0 16px 8px; padding:14px 16px; border-radius:14px; background:var(--s2,#1A2620); border:1px solid var(--mint,#6EF2A8); font-size:20px; line-height:1.5; text-align:center; }
+  #live.on { display:block; }
+  .test { margin-top:14px; padding:12px 14px; border-radius:14px; font-size:15px; line-height:1.5; background:#1A2620; }
+  .test:empty { display:none; }
+  .test.run { border:1px solid #6EF2A8; animation:breathe 1.6s ease-in-out infinite; }
+  .test.ok { border:1px solid #6EF2A8; color:#6EF2A8; }
+  .test.bad { border:1px solid #F5C46B; color:#F5C46B; }
+  #micTest { margin-top:14px; min-height:44px; padding:0 18px; border-radius:14px; border:1px solid #6EF2A8; background:transparent; color:#6EF2A8; font:inherit; font-size:15px; }
+  @keyframes breathe { 50% { opacity:.45; } }
   .turns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
   .turn { height:50px; border-radius:var(--r-s); background:#0E1411; border:1px solid var(--line); color:var(--muted); font-weight:600; font-size:15px;
           display:flex; align-items:center; justify-content:center; gap:8px; }
@@ -198,6 +208,8 @@
     <h2 id="eTitle"></h2>
     <p id="eSub"></p>
     <ol class="steps"><li><b>1</b><span id="eS1"></span></li><li><b>2</b><span id="eS2"></span></li><li><b>3</b><span id="eS3"></span></li></ol>
+    <button id="micTest" type="button"></button>
+    <div class="test" id="testOut"></div>
   </div>
 </main>
 <div id="live"></div>
@@ -232,31 +244,31 @@ const UI = {
         play:"شغّله بصوت", pron:"النطق:", listen:"سامع…", mic:"لازم تسمح للمايك من إعدادات المتصفح", again:"ما سمعتش كويس، جرّب تاني",
         noSR:"المتصفح ده مش بيسمع. افتحه من Chrome أو Safari، أو اكتب في الخانة.", fail:"الترجمة مش شغالة، اتأكد من النت", noVoice:"الصوت مش شغال على الموبايل ده",
         g:"ابدأ المحادثة", gClose:"خروج", gHim:"بسمع اللي قدامك…", gMe:"دورك: قول ردّك", gTap:"المس الشاشة عشان تبدّل بينك وبينه",
-        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع", safari:"Öffne den Link direkt in Safari (nicht über das Symbol) und erlaube Mikrofon und Spracherkennung", micDead:"Das Mikrofon ist nicht angegangen. Tippe auf den Bildschirm und versuch es nochmal", safari:"Open the link in Safari itself (not from the icon) and allow the microphone and speech recognition", micDead:"The microphone didn't start. Tap the screen and try again", safari:"لینک را از خود Safari باز کن (نه از آیکون) و اجازهٔ میکروفون را بده", micDead:"میکروفون روشن نشد. صفحه را لمس کن و دوباره امتحان کن", safari:"Bağlantıyı simgeden değil, Safari'den aç; mikrofona ve konuşma tanımaya izin ver", micDead:"Mikrofon açılmadı. Ekrana dokunup tekrar dene", safari:"افتح الرابط من Safari نفسه (مش من الأيقونة)، واسمح للمايك والتعرّف على الكلام", micDead:"المايك ما اشتغلش. المس الشاشة وجرّب تاني" },
+        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع", safari:"افتح الرابط من Safari نفسه (مش من الأيقونة)، واسمح للمايك والتعرّف على الكلام", micDead:"المايك ما اشتغلش. المس الشاشة وجرّب تاني", talkNow:"اتكلم دلوقتي…", heardNothing:"ما سمعتش كلام. قرّب الموبايل واتكلم بصوت أوضح", langNo:"الآيفون مش بيتعرّف على اللغة دي بالصوت. ضيفها من Ayarlar › Genel › Klavye › Dikte، أو اكتب", micBusy:"المايك مشغول. اقفل أي مكالمة، أو شيل السماعة وجرّب", net:"مفيش نت، أو النت ضعيف", testBtn:"جرّب المايك", testOk:"المايك شغال، سمعت:", testRun:"اتكلم أي جملة دلوقتي…" },
   tr: { me:"Ben", him:"O", ear:"Kulağımda", them:"O konuşuyor", self:"Ben konuşuyorum", send:"Çevir", type:"Ya da buraya yaz…",
         hint:"Sarı: o konuşunca. Yeşil: sen konuşunca.", heard:"Diyor ki:", mean:"Anlamı:", said:"Sen dedin:", read:"Bunu ona oku:",
         play:"Sesli oynat", pron:"Okunuşu:", listen:"Dinliyorum…", mic:"Tarayıcı ayarlarından mikrofona izin ver", again:"Duyamadım, tekrar dene",
         noSR:"Bu tarayıcı dinleyemiyor. Chrome veya Safari'de aç ya da yaz.", fail:"Çeviri çalışmıyor, interneti kontrol et", noVoice:"Bu telefonda ses çalışmıyor",
         g:"Sohbeti başlat", gClose:"Çıkış", gHim:"Karşındakini dinliyorum…", gMe:"Sıra sende: cevabını söyle", gTap:"Sırayı değiştirmek için ekrana dokun",
-        title:"Herkesle kendi dilinde konuş", sub:"Sen kendi dilinde söyle; Sohba cevabı onun dilinde, okuyabileceğin harflerle gösterir.", s1:"Kendi dilini ve karşındakinin dilini seç", s2:"«Sohbeti başlat»a bas, telefonu aranıza koy", s3:"Yeşil cevabı yüksek sesle oku", tapGo:"Dinlemeye devam etmek için dokun" },
+        title:"Herkesle kendi dilinde konuş", sub:"Sen kendi dilinde söyle; Sohba cevabı onun dilinde, okuyabileceğin harflerle gösterir.", s1:"Kendi dilini ve karşındakinin dilini seç", s2:"«Sohbeti başlat»a bas, telefonu aranıza koy", s3:"Yeşil cevabı yüksek sesle oku", tapGo:"Dinlemeye devam etmek için dokun", safari:"Bağlantıyı simgeden değil, Safari'den aç; mikrofona ve konuşma tanımaya izin ver", micDead:"Mikrofon açılmadı. Ekrana dokunup tekrar dene", talkNow:"Şimdi konuş…", heardNothing:"Ses duyulmadı. Telefonu yaklaştır, daha net konuş", langNo:"iPhone bu dili sesle tanımıyor. Ayarlar › Genel › Klavye › Dikte'den ekle ya da yaz", micBusy:"Mikrofon meşgul. Aramayı kapat ya da kulaklığı çıkarıp dene", net:"İnternet yok ya da zayıf", testBtn:"Mikrofonu dene", testOk:"Mikrofon çalışıyor, duyduğum:", testRun:"Şimdi bir cümle söyle…" },
   fa: { me:"من", him:"او", ear:"در گوشم", them:"او حرف می‌زند", self:"من حرف می‌زنم", send:"ترجمه", type:"یا اینجا بنویس…",
         hint:"زرد: وقتی او حرف می‌زند. سبز: وقتی تو حرف می‌زنی.", heard:"می‌گوید:", mean:"یعنی:", said:"تو گفتی:", read:"اینو براش بخون:",
         play:"پخش صدا", pron:"تلفظ:", listen:"دارم گوش می‌دم…", mic:"از تنظیمات مرورگر اجازه میکروفون را بده", again:"خوب نشنیدم، دوباره امتحان کن",
         noSR:"این مرورگر نمی‌تواند گوش کند. با Chrome یا Safari باز کن یا بنویس.", fail:"ترجمه کار نمی‌کند، اینترنت را چک کن", noVoice:"صدا روی این گوشی کار نمی‌کند",
         g:"شروع گفتگو", gClose:"خروج", gHim:"دارم به طرف مقابل گوش می‌دم…", gMe:"نوبت توست: جوابت را بگو", gTap:"برای عوض کردن نوبت، صفحه را لمس کن",
-        title:"با هر کسی به زبان خودش حرف بزن", sub:"تو به زبان خودت بگو؛ Sohba جواب را به زبان او، با حروفی که می‌توانی بخوانی، نشان می‌دهد.", s1:"زبان خودت و طرف مقابل را انتخاب کن", s2:"«شروع گفتگو» را بزن و گوشی را بین خودتان بگذار", s3:"جواب سبز را بلند بخوان", tapGo:"برای ادامهٔ گوش دادن لمس کن" },
+        title:"با هر کسی به زبان خودش حرف بزن", sub:"تو به زبان خودت بگو؛ Sohba جواب را به زبان او، با حروفی که می‌توانی بخوانی، نشان می‌دهد.", s1:"زبان خودت و طرف مقابل را انتخاب کن", s2:"«شروع گفتگو» را بزن و گوشی را بین خودتان بگذار", s3:"جواب سبز را بلند بخوان", tapGo:"برای ادامهٔ گوش دادن لمس کن", safari:"لینک را از خود Safari باز کن (نه از آیکون) و اجازهٔ میکروفون را بده", micDead:"میکروفون روشن نشد. صفحه را لمس کن و دوباره امتحان کن", talkNow:"الان حرف بزن…", heardNothing:"صدایی نشنیدم. گوشی را نزدیک‌تر بیاور و واضح‌تر بگو", langNo:"آیفون این زبان را با صدا نمی‌شناسد. از Ayarlar › Genel › Klavye › Dikte اضافه کن یا بنویس", micBusy:"میکروفون مشغول است. تماس را قطع کن یا هدفون را دربیاور", net:"اینترنت نیست یا ضعیف است", testBtn:"امتحان میکروفون", testOk:"میکروفون کار می‌کند، شنیدم:", testRun:"الان یک جمله بگو…" },
   en: { me:"Me", him:"Them", ear:"In my ear", them:"They speak", self:"I speak", send:"Translate", type:"Or type here…",
         hint:"Yellow when they talk, green when you talk.", heard:"They say:", mean:"Meaning:", said:"You said:", read:"Read this to them:",
         play:"Play", pron:"Say it:", listen:"Listening…", mic:"Allow the microphone in your browser settings", again:"Didn't catch that, try again",
         noSR:"This browser can't listen. Open it in Chrome or Safari, or type.", fail:"Translation isn't working, check your internet", noVoice:"Sound doesn't work on this phone",
         g:"Start conversation", gClose:"Exit", gHim:"Listening to them…", gMe:"Your turn: say your answer", gTap:"Tap the screen to switch turns",
-        title:"Talk to anyone in their language", sub:"You speak yours. Sohba shows the reply in theirs, written in letters you can read.", s1:"Pick your language and theirs", s2:"Tap “Start conversation” and put the phone between you", s3:"Read the green reply out loud", tapGo:"Tap to keep listening" },
+        title:"Talk to anyone in their language", sub:"You speak yours. Sohba shows the reply in theirs, written in letters you can read.", s1:"Pick your language and theirs", s2:"Tap “Start conversation” and put the phone between you", s3:"Read the green reply out loud", tapGo:"Tap to keep listening", safari:"Open the link in Safari itself (not from the icon) and allow the microphone and speech recognition", micDead:"The microphone didn't start. Tap the screen and try again", talkNow:"Speak now…", heardNothing:"I heard nothing. Hold the phone closer and speak clearly", langNo:"This iPhone can't recognise that language by voice. Add it in Settings › General › Keyboard › Dictation, or type", micBusy:"The microphone is busy. End any call, or take the earphones out and try again", net:"No internet, or it's too weak", testBtn:"Test the microphone", testOk:"The microphone works. I heard:", testRun:"Say any sentence now…" },
   de: { me:"Ich", him:"Gegenüber", ear:"Im Ohr", them:"Gegenüber spricht", self:"Ich spreche", send:"Übersetzen", type:"Oder hier tippen…",
         hint:"Gelb, wenn dein Gegenüber spricht. Grün, wenn du sprichst.", heard:"Sagt:", mean:"Bedeutung:", said:"Du hast gesagt:", read:"Lies das vor:",
         play:"Abspielen", pron:"Aussprache:", listen:"Ich höre zu…", mic:"Erlaube das Mikrofon in den Browser-Einstellungen", again:"Nicht verstanden, bitte nochmal",
         noSR:"Dieser Browser kann nicht zuhören. Öffne ihn in Chrome oder Safari, oder tippe.", fail:"Übersetzung geht nicht, prüfe das Internet", noVoice:"Ton funktioniert auf diesem Handy nicht",
         g:"Gespräch starten", gClose:"Beenden", gHim:"Ich höre deinem Gegenüber zu…", gMe:"Du bist dran: sag deine Antwort", gTap:"Tippe auf den Bildschirm, um zu wechseln",
-        title:"Sprich mit jedem in seiner Sprache", sub:"Du sprichst deine. Sohba zeigt die Antwort in seiner – in Buchstaben, die du lesen kannst.", s1:"Wähle deine Sprache und seine", s2:"Tippe auf „Gespräch starten“ und leg das Handy zwischen euch", s3:"Lies die grüne Antwort laut vor", tapGo:"Tippen, um weiter zuzuhören" },
+        title:"Sprich mit jedem in seiner Sprache", sub:"Du sprichst deine. Sohba zeigt die Antwort in seiner – in Buchstaben, die du lesen kannst.", s1:"Wähle deine Sprache und seine", s2:"Tippe auf „Gespräch starten“ und leg das Handy zwischen euch", s3:"Lies die grüne Antwort laut vor", tapGo:"Tippen, um weiter zuzuhören", safari:"Öffne den Link direkt in Safari (nicht über das Symbol) und erlaube Mikrofon und Spracherkennung", micDead:"Das Mikrofon ist nicht angegangen. Tippe auf den Bildschirm und versuch es nochmal", talkNow:"Sprich jetzt…", heardNothing:"Nichts gehört. Halte das Handy näher und sprich deutlich", langNo:"Dieses iPhone erkennt die Sprache nicht. Füge sie unter Einstellungen › Allgemein › Tastatur › Diktat hinzu oder tippe", micBusy:"Das Mikrofon ist belegt. Beende Anrufe oder nimm die Kopfhörer raus", net:"Kein Internet oder zu schwach", testBtn:"Mikrofon testen", testOk:"Das Mikrofon geht. Gehört:", testRun:"Sag jetzt einen Satz…" },
 };
 const $ = s => document.querySelector(s);
 // conversation-mode state (used by refresh(), card(), speak() and the listeners)
@@ -277,7 +289,7 @@ function refresh() {
   $("#tHim span").textContent = t.them; $("#tMe span").textContent = t.self;
   $("#gPair").textContent = mine().toUpperCase() + " ⇄ " + his().toUpperCase();
   if ($("#empty")) { $("#eTitle").textContent = t.title; $("#eSub").textContent = t.sub;
-    $("#eS1").textContent = t.s1; $("#eS2").textContent = t.s2; $("#eS3").textContent = t.s3; }
+    $("#eS1").textContent = t.s1; $("#eS2").textContent = t.s2; $("#eS3").textContent = t.s3; if ($("#micTest")) $("#micTest").textContent = t.testBtn; }
 }
 $("#mine").onchange = refresh; $("#his").onchange = refresh; refresh();
 $("#swap").onclick = () => { const a = mine(); $("#mine").value = his(); $("#his").value = a; refresh(); };
@@ -418,7 +430,7 @@ function speak(text, code) {
     };
     G.speaking = true; setTimeout(done, 20000);
     // iPhone mutes or drops the voice while the microphone is open, so close it first
-    const r = G.rec; if (r) { G.rec = null; G.paused = true; try { r.abort(); } catch (e) {} }
+    const r = G.rec; if (r) { G.rec = null; G.paused = true; try { r.cancel ? r.cancel() : r.abort(); } catch (e) {} }
     const useAudio = () => {
       const a = player || new Audio();
       a.onended = done; a.onerror = done;
@@ -489,31 +501,61 @@ async function iSaid(text) {
 // ---------- speech recognition ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
+function errText(code) {
+  const t = T();
+  if (code === "not-allowed" || code === "service-not-allowed") return navigator.standalone ? t.safari : t.mic;
+  if (code === "language-not-supported") return t.langNo;
+  if (code === "audio-capture") return t.micBusy;
+  if (code === "network") return t.net;
+  if (code === "no-speech") return t.heardNothing;
+  return t.again + " · " + code;
+}
+// Listen once in one language. onLive(text) while words come, onEnd(text, error) once at the end.
+function hear(lang, onLive, onEnd) {
+  const r = new SR();
+  r.lang = lang; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  let text = "", err = "", over = false, quiet = null, opened = false;
+  const finish = () => { if (over) return; over = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(dead); onEnd(text.trim(), err); };
+  const stopSoon = ms => { clearTimeout(quiet); quiet = setTimeout(() => { try { r.stop(); } catch (e) {} setTimeout(finish, 900); }, ms); };
+  r.onstart = () => { opened = true; r.ok = true; stopSoon(7000); };           // nobody talks for 7 s: close
+  r.onresult = e => {
+    let all = "";
+    for (const x of e.results) all += x[0].transcript;
+    if (all.trim()) { text = all; onLive(text); stopSoon(1500); }               // 1.5 s of quiet after words = done
+  };
+  r.onerror = e => { if (e.error !== "aborted") err = e.error; if (e.error !== "no-speech") finish(); };
+  r.onend = finish;
+  const cap = setTimeout(() => { try { r.stop(); } catch (e) {} setTimeout(finish, 900); }, 20000);   // never more than 20 s
+  const dead = setTimeout(() => { if (!opened) { err = err || "mic-dead"; try { r.abort(); } catch (e) {} finish(); } }, 6000);
+  try { r.start(); } catch (e) { err = "mic-dead"; finish(); }
+  r.cancel = () => { over = true; clearTimeout(quiet); clearTimeout(cap); clearTimeout(dead); try { r.abort(); } catch (e) {} };
+  return r;
+}
+
+async function micTest() {
+  unlockAudio();
+  if (!SR) { $("#hint").textContent = T().noSR; return; }
+  if (rec) return;
+  const out = $("#testOut"); out.className = "test run"; out.textContent = T().testRun;
+  rec = hear(LANGS[mine()].speech, t => { out.textContent = t; }, (t, err) => {
+    rec = null;
+    if (t) { out.className = "test ok"; out.textContent = T().testOk + " «" + t + "»"; }
+    else { out.className = "test bad"; out.textContent = err === "mic-dead" ? (navigator.standalone ? T().safari : T().micDead) : errText(err || "no-speech"); }
+  });
+}
+
 function listen(who) {
   unlockAudio();
   if (!SR) { $("#hint").textContent = T().noSR; return; }
-  if (rec) { rec.stop(); return; }
-  rec = new SR();
-  rec.lang = LANGS[who === "them" ? his() : mine()].speech;
-  rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  if (rec) { try { rec.stop(); } catch (e) {} return; }          // second tap = I'm done
   const btn = who === "them" ? $("#btnThem") : $("#btnMe");
   btn.classList.add("on");
-  $("#hint").textContent = T().listen;
-  let final = "";
-  rec.onresult = e => {
-    let interim = "";
-    for (const r of e.results) (r.isFinal ? (final = r[0].transcript) : (interim += r[0].transcript));
-    $("#live").textContent = final || interim;
-  };
-  rec.onerror = e => {
-    const blocked = e.error === "not-allowed" || e.error === "service-not-allowed";
-    $("#hint").textContent = blocked ? (navigator.standalone ? T().safari : T().mic) : (e.error === "no-speech" ? T().again : T().again + " · " + e.error);
-  };
-  rec.onend = () => {
-    btn.classList.remove("on"); rec = null; $("#live").textContent = ""; refresh();
-    if (final.trim()) (who === "them" ? heardThem : iSaid)(final.trim());
-  };
-  rec.start();
+  $("#live").className = "on"; $("#live").textContent = T().talkNow; $("#hint").textContent = "";
+  rec = hear(LANGS[who === "them" ? his() : mine()].speech, t => { $("#live").textContent = t; }, (t, err) => {
+    btn.classList.remove("on"); rec = null; $("#live").className = ""; $("#live").textContent = ""; refresh();
+    if (t) (who === "them" ? heardThem : iSaid)(t);
+    else $("#hint").textContent = err === "mic-dead" ? (navigator.standalone ? T().safari : T().micDead) : errText(err || "no-speech");
+  });
 }
 // ---------- glasses mode: hands-free, listens all the time and switches turns by itself ----------
 // him -> (his sentence shown) -> me -> (my reply shown in his language, I read it aloud) -> him ...
@@ -540,49 +582,30 @@ function gShow() {
 }
 function gListen() {
   if (!G.on) return;
-  const r = new SR(); G.rec = r;
-  r.lang = LANGS[G.stage === "him" ? his() : mine()].speech;
-  r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   gShow();
-  let final = "";
-  r.onresult = e => {
-    let interim = "";
-    for (const x of e.results) (x.isFinal ? (final = x[0].transcript) : (interim += x[0].transcript));
-    $("#gLive").textContent = final || interim;
-  };
-  r.onerror = e => {
-    G.lastErr = e.error;
-    if (e.error === "no-speech" || e.error === "aborted") return;      // normal: nobody talked, or we closed it
-    if (!G.started && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
-      G.rec = null; gStop(); $("#hint").textContent = navigator.standalone ? T().safari : T().mic; return;
-    }
-    G.needTap = true; gShow();                    // wait for a tap, and show what went wrong
-    $("#gTap").textContent = T().tapGo + " · " + e.error;
-  };
-  r.onstart = () => { G.started = true; r.ok = true; };
-  setTimeout(() => {                             // the mic never opened: don't leave a dead screen
-    if (G.on && G.rec === r && !r.ok) {
-      G.rec = null; try { r.abort(); } catch (e) {}
-      G.needTap = true; gShow(); $("#gTap").textContent = navigator.standalone ? T().safari : T().micDead;
-    }
-  }, 6000);
-  r.onend = async () => {
-    if (G.rec !== r) return;                     // a tap already restarted it
-    G.rec = null; $("#gLive").textContent = "";
-    if (!G.on) return;
-    const f = final.trim();
-    if (f) {
-      G.misses = 0;
-      if (G.stage === "him") {
-        if (isMyEcho(f)) { /* that was me reading the reply aloud */ }
-        else { G.stage = "me"; gShow(); await heardThem(f); }
-      } else { G.stage = "him"; gShow(); await iSaid(f); }
-    } else if (G.stage === "me" && ++G.misses >= 2) { G.stage = "him"; G.misses = 0; }   // I stayed quiet
-    if (G.needTap || !G.on || G.rec) return;
-    const next = () => G.speaking ? setTimeout(next, 250) : gListen();   // never listen while the phone talks
-    setTimeout(next, 150);
-  };
-  try { r.start(); } catch (e) { G.rec = null; G.needTap = true; gShow(); $("#gTap").textContent = T().micDead; }
+  $("#gLive").className = "wait"; $("#gLive").textContent = T().talkNow;
+  const r = hear(LANGS[G.stage === "him" ? his() : mine()].speech,
+    t => { $("#gLive").className = ""; $("#gLive").textContent = t; },
+    async (f, err) => {
+      if (G.rec !== r) return;                    // a tap already restarted it
+      G.rec = null; $("#gLive").textContent = "";
+      if (!G.on) return;
+      if (f) {
+        G.started = true; G.misses = 0;
+        if (G.stage === "him") {
+          if (isMyEcho(f)) { /* that was me reading the reply aloud */ }
+          else { G.stage = "me"; gShow(); await heardThem(f); }
+        } else { G.stage = "him"; gShow(); await iSaid(f); }
+      } else if (err && err !== "no-speech") {     // a real problem: stop and say what it is
+        G.needTap = true; gShow();
+        $("#gTap").textContent = (err === "mic-dead" ? (navigator.standalone ? T().safari : T().micDead) : errText(err)) + " — " + T().tapGo;
+        return;
+      } else if (G.stage === "me" && ++G.misses >= 2) { G.stage = "him"; G.misses = 0; }   // I stayed quiet
+      if (G.needTap || !G.on || G.rec) return;
+      const next = () => G.speaking ? setTimeout(next, 250) : gListen();   // never listen while the phone talks
+      setTimeout(next, 150);
+    });
+  G.rec = r;
 }
 async function gStart() {
   if (!SR) { $("#hint").textContent = T().noSR; return; }
@@ -620,6 +643,7 @@ document.addEventListener("visibilitychange", async () => {
 
 $("#btnThem").onclick = () => listen("them");
 $("#btnMe").onclick = () => listen("me");
+$("#micTest").onclick = micTest;
 $("#sendTyped").onclick = () => { const t = $("#typed").value.trim(); if (t) { iSaid(t); $("#typed").value = ""; } };
 $("#typed").addEventListener("keydown", e => { if (e.key === "Enter") $("#sendTyped").click(); });
 speechSynthesis.getVoices();

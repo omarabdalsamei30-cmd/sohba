@@ -83,6 +83,9 @@
   .play { margin-top:12px; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:999px;
           background:var(--surface-2); font-size:14px; font-weight:600; color:var(--mint); }
   .play svg { width:18px; height:18px; }
+  .plays { display:flex; flex-wrap:wrap; gap:8px; }
+  .plays .play { margin-top:12px; }
+  .play.him { color:var(--amber); }
   .dots { display:inline-flex; gap:6px; padding:10px 0; }
   .dots i { width:8px; height:8px; border-radius:50%; background:var(--muted); animation:blink 1.2s infinite; }
   .dots i:nth-child(2) { animation-delay:.2s; } .dots i:nth-child(3) { animation-delay:.4s; }
@@ -170,7 +173,7 @@
   <label class="ear"><input type="checkbox" id="auto">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
     <span id="lEar"></span></label>
-  <span class="ver">v8 · 21.12 23:30</span>
+  <span class="ver">v9 · 21.12 23:45</span>
 </header>
 
 <section class="pair">
@@ -206,7 +209,7 @@
     <button class="turn me" id="tMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
   </div>
   <div id="gTap"></div>
-  <div class="ver">v8 · 21.12 23:30</div>
+  <div class="ver">v9 · 21.12 23:45</div>
 </div>
 
 <main id="log">
@@ -251,31 +254,31 @@ const UI = {
         play:"شغّله بصوت", pron:"النطق:", listen:"سامع…", mic:"لازم تسمح للمايك من إعدادات المتصفح", again:"ما سمعتش كويس، جرّب تاني",
         noSR:"المتصفح ده مش بيسمع. افتحه من Chrome أو Safari، أو اكتب في الخانة.", fail:"الترجمة مش شغالة، اتأكد من النت", noVoice:"الصوت مش شغال على الموبايل ده",
         g:"ابدأ المحادثة", gClose:"خروج", gHim:"بسمع اللي قدامك…", gMe:"دورك: قول ردّك", gTap:"دوس «هو بيتكلم» قبل ما هو يتكلم، و«أنا بتكلم» قبل ما انت ترد",
-        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع", safari:"افتح الرابط من Safari نفسه (مش من الأيقونة)، واسمح للمايك والتعرّف على الكلام", micDead:"المايك ما اشتغلش. المس الشاشة وجرّب تاني", talkNow:"اتكلم دلوقتي…", heardNothing:"ما سمعتش كلام. قرّب الموبايل واتكلم بصوت أوضح", langNo:"الآيفون مش بيتعرّف على اللغة دي بالصوت. ضيفها من Ayarlar › Genel › Klavye › Dikte، أو اكتب", micBusy:"المايك مشغول. اقفل أي مكالمة، أو شيل السماعة وجرّب", net:"مفيش نت، أو النت ضعيف", testBtn:"جرّب المايك", testOk:"المايك شغال، سمعت:", testRun:"اتكلم أي جملة دلوقتي…", stOpen:"المايك مفتوح، بيسمع",stSound:"سامع صوت…",stWait:"بيفتح المايك…", stDone:"سكت، بترجم…", dBrowser:"المتصفح", dApp:"مفتوح من الأيقونة", dWeb:"مفتوح من Safari", dNoSR:"المتصفح ده ما فيهوش تعرّف على الكلام. افتح الرابط من Safari، وشغّل Siri والإملاء (Dikte) من الإعدادات", dSpeech:"التعرّف على الكلام", dOpen:"المايك اتفتح", dSound:"سامع صوت", dMic:"المايك نفسه", dLevel:"أعلى صوت وصله", dQuiet:"المايك مش واصله أي صوت", dLoud:"المايك شغال وبيسمع، المشكلة في التعرّف على الكلام", dPerm:"ممنوع تستخدم المايك. Ayarlar › Safari › Mikrofon › İzin Ver", dNow:"اتكلم دلوقتي…" },
+        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع", safari:"افتح الرابط من Safari نفسه (مش من الأيقونة)، واسمح للمايك والتعرّف على الكلام", micDead:"المايك ما اشتغلش. المس الشاشة وجرّب تاني", talkNow:"اتكلم دلوقتي…", heardNothing:"ما سمعتش كلام. قرّب الموبايل واتكلم بصوت أوضح", langNo:"الآيفون مش بيتعرّف على اللغة دي بالصوت. ضيفها من Ayarlar › Genel › Klavye › Dikte، أو اكتب", micBusy:"المايك مشغول. اقفل أي مكالمة، أو شيل السماعة وجرّب", net:"مفيش نت، أو النت ضعيف", testBtn:"جرّب المايك", testOk:"المايك شغال، سمعت:", testRun:"اتكلم أي جملة دلوقتي…", stOpen:"المايك مفتوح، بيسمع",stSound:"سامع صوت…",stWait:"بيفتح المايك…", noFa:"الموبايل ده ما فيهوش صوت فارسي. اقرا سطر النطق بصوتك", stDone:"سكت، بترجم…", dBrowser:"المتصفح", dApp:"مفتوح من الأيقونة", dWeb:"مفتوح من Safari", dNoSR:"المتصفح ده ما فيهوش تعرّف على الكلام. افتح الرابط من Safari، وشغّل Siri والإملاء (Dikte) من الإعدادات", dSpeech:"التعرّف على الكلام", dOpen:"المايك اتفتح", dSound:"سامع صوت", dMic:"المايك نفسه", dLevel:"أعلى صوت وصله", dQuiet:"المايك مش واصله أي صوت", dLoud:"المايك شغال وبيسمع، المشكلة في التعرّف على الكلام", dPerm:"ممنوع تستخدم المايك. Ayarlar › Safari › Mikrofon › İzin Ver", dNow:"اتكلم دلوقتي…" },
   tr: { me:"Ben", him:"O", ear:"Kulağımda", them:"O konuşuyor", self:"Ben konuşuyorum", send:"Çevir", type:"Ya da buraya yaz…",
         hint:"Sarı: o konuşunca. Yeşil: sen konuşunca.", heard:"Diyor ki:", mean:"Anlamı:", said:"Sen dedin:", read:"Bunu ona oku:",
         play:"Sesli oynat", pron:"Okunuşu:", listen:"Dinliyorum…", mic:"Tarayıcı ayarlarından mikrofona izin ver", again:"Duyamadım, tekrar dene",
         noSR:"Bu tarayıcı dinleyemiyor. Chrome veya Safari'de aç ya da yaz.", fail:"Çeviri çalışmıyor, interneti kontrol et", noVoice:"Bu telefonda ses çalışmıyor",
         g:"Sohbeti başlat", gClose:"Çıkış", gHim:"Karşındakini dinliyorum…", gMe:"Sıra sende: cevabını söyle", gTap:"O konuşmadan önce «O konuşuyor»a, sen cevap vermeden önce «Ben konuşuyorum»a bas",
-        title:"Herkesle kendi dilinde konuş", sub:"Sen kendi dilinde söyle; Sohba cevabı onun dilinde, okuyabileceğin harflerle gösterir.", s1:"Kendi dilini ve karşındakinin dilini seç", s2:"«Sohbeti başlat»a bas, telefonu aranıza koy", s3:"Yeşil cevabı yüksek sesle oku", tapGo:"Dinlemeye devam etmek için dokun", safari:"Bağlantıyı simgeden değil, Safari'den aç; mikrofona ve konuşma tanımaya izin ver", micDead:"Mikrofon açılmadı. Ekrana dokunup tekrar dene", talkNow:"Şimdi konuş…", heardNothing:"Ses duyulmadı. Telefonu yaklaştır, daha net konuş", langNo:"iPhone bu dili sesle tanımıyor. Ayarlar › Genel › Klavye › Dikte'den ekle ya da yaz", micBusy:"Mikrofon meşgul. Aramayı kapat ya da kulaklığı çıkarıp dene", net:"İnternet yok ya da zayıf", testBtn:"Mikrofonu dene", testOk:"Mikrofon çalışıyor, duyduğum:", testRun:"Şimdi bir cümle söyle…", stOpen:"Mikrofon açık, dinliyor",stSound:"Ses geliyor…",stWait:"Mikrofon açılıyor…", stDone:"Sustu, çeviriyorum…", dBrowser:"Tarayıcı", dApp:"ana ekran simgesinden açık", dWeb:"Safari'de açık", dNoSR:"Bu tarayıcıda konuşma tanıma yok. Bağlantıyı Safari'de aç; Ayarlar'dan Siri ve Dikte'yi aç", dSpeech:"Konuşma tanıma", dOpen:"mikrofon açıldı", dSound:"ses geliyor", dMic:"Mikrofonun kendisi", dLevel:"en yüksek ses", dQuiet:"Mikrofona hiç ses gelmiyor", dLoud:"Mikrofon çalışıyor; sorun konuşma tanımada", dPerm:"Mikrofon izni yok. Ayarlar › Safari › Mikrofon › İzin Ver", dNow:"Şimdi konuş…" },
+        title:"Herkesle kendi dilinde konuş", sub:"Sen kendi dilinde söyle; Sohba cevabı onun dilinde, okuyabileceğin harflerle gösterir.", s1:"Kendi dilini ve karşındakinin dilini seç", s2:"«Sohbeti başlat»a bas, telefonu aranıza koy", s3:"Yeşil cevabı yüksek sesle oku", tapGo:"Dinlemeye devam etmek için dokun", safari:"Bağlantıyı simgeden değil, Safari'den aç; mikrofona ve konuşma tanımaya izin ver", micDead:"Mikrofon açılmadı. Ekrana dokunup tekrar dene", talkNow:"Şimdi konuş…", heardNothing:"Ses duyulmadı. Telefonu yaklaştır, daha net konuş", langNo:"iPhone bu dili sesle tanımıyor. Ayarlar › Genel › Klavye › Dikte'den ekle ya da yaz", micBusy:"Mikrofon meşgul. Aramayı kapat ya da kulaklığı çıkarıp dene", net:"İnternet yok ya da zayıf", testBtn:"Mikrofonu dene", testOk:"Mikrofon çalışıyor, duyduğum:", testRun:"Şimdi bir cümle söyle…", stOpen:"Mikrofon açık, dinliyor",stSound:"Ses geliyor…",stWait:"Mikrofon açılıyor…", noFa:"Bu telefonda Farsça ses yok. Okunuşu satırını sesli oku", stDone:"Sustu, çeviriyorum…", dBrowser:"Tarayıcı", dApp:"ana ekran simgesinden açık", dWeb:"Safari'de açık", dNoSR:"Bu tarayıcıda konuşma tanıma yok. Bağlantıyı Safari'de aç; Ayarlar'dan Siri ve Dikte'yi aç", dSpeech:"Konuşma tanıma", dOpen:"mikrofon açıldı", dSound:"ses geliyor", dMic:"Mikrofonun kendisi", dLevel:"en yüksek ses", dQuiet:"Mikrofona hiç ses gelmiyor", dLoud:"Mikrofon çalışıyor; sorun konuşma tanımada", dPerm:"Mikrofon izni yok. Ayarlar › Safari › Mikrofon › İzin Ver", dNow:"Şimdi konuş…" },
   fa: { me:"من", him:"او", ear:"در گوشم", them:"او حرف می‌زند", self:"من حرف می‌زنم", send:"ترجمه", type:"یا اینجا بنویس…",
         hint:"زرد: وقتی او حرف می‌زند. سبز: وقتی تو حرف می‌زنی.", heard:"می‌گوید:", mean:"یعنی:", said:"تو گفتی:", read:"اینو براش بخون:",
         play:"پخش صدا", pron:"تلفظ:", listen:"دارم گوش می‌دم…", mic:"از تنظیمات مرورگر اجازه میکروفون را بده", again:"خوب نشنیدم، دوباره امتحان کن",
         noSR:"این مرورگر نمی‌تواند گوش کند. با Chrome یا Safari باز کن یا بنویس.", fail:"ترجمه کار نمی‌کند، اینترنت را چک کن", noVoice:"صدا روی این گوشی کار نمی‌کند",
         g:"شروع گفتگو", gClose:"خروج", gHim:"دارم به طرف مقابل گوش می‌دم…", gMe:"نوبت توست: جوابت را بگو", gTap:"قبل از حرف او «او حرف می‌زند» و قبل از جواب خودت «من حرف می‌زنم» را بزن",
-        title:"با هر کسی به زبان خودش حرف بزن", sub:"تو به زبان خودت بگو؛ Sohba جواب را به زبان او، با حروفی که می‌توانی بخوانی، نشان می‌دهد.", s1:"زبان خودت و طرف مقابل را انتخاب کن", s2:"«شروع گفتگو» را بزن و گوشی را بین خودتان بگذار", s3:"جواب سبز را بلند بخوان", tapGo:"برای ادامهٔ گوش دادن لمس کن", safari:"لینک را از خود Safari باز کن (نه از آیکون) و اجازهٔ میکروفون را بده", micDead:"میکروفون روشن نشد. صفحه را لمس کن و دوباره امتحان کن", talkNow:"الان حرف بزن…", heardNothing:"صدایی نشنیدم. گوشی را نزدیک‌تر بیاور و واضح‌تر بگو", langNo:"آیفون این زبان را با صدا نمی‌شناسد. از Ayarlar › Genel › Klavye › Dikte اضافه کن یا بنویس", micBusy:"میکروفون مشغول است. تماس را قطع کن یا هدفون را دربیاور", net:"اینترنت نیست یا ضعیف است", testBtn:"امتحان میکروفون", testOk:"میکروفون کار می‌کند، شنیدم:", testRun:"الان یک جمله بگو…", stOpen:"میکروفون باز است، گوش می‌دهد",stSound:"صدا می‌رسد…",stWait:"میکروفون باز می‌شود…", stDone:"ساکت شد، ترجمه می‌کنم…", dBrowser:"مرورگر", dApp:"از آیکون باز شده", dWeb:"در Safari باز شده", dNoSR:"این مرورگر تشخیص گفتار ندارد. لینک را در Safari باز کن و Siri و دیکته را روشن کن", dSpeech:"تشخیص گفتار", dOpen:"میکروفون باز شد", dSound:"صدا می‌رسد", dMic:"خود میکروفون", dLevel:"بلندترین صدا", dQuiet:"هیچ صدایی به میکروفون نمی‌رسد", dLoud:"میکروفون کار می‌کند؛ مشکل در تشخیص گفتار است", dPerm:"اجازهٔ میکروفون نیست. Ayarlar › Safari › Mikrofon", dNow:"الان حرف بزن…" },
+        title:"با هر کسی به زبان خودش حرف بزن", sub:"تو به زبان خودت بگو؛ Sohba جواب را به زبان او، با حروفی که می‌توانی بخوانی، نشان می‌دهد.", s1:"زبان خودت و طرف مقابل را انتخاب کن", s2:"«شروع گفتگو» را بزن و گوشی را بین خودتان بگذار", s3:"جواب سبز را بلند بخوان", tapGo:"برای ادامهٔ گوش دادن لمس کن", safari:"لینک را از خود Safari باز کن (نه از آیکون) و اجازهٔ میکروفون را بده", micDead:"میکروفون روشن نشد. صفحه را لمس کن و دوباره امتحان کن", talkNow:"الان حرف بزن…", heardNothing:"صدایی نشنیدم. گوشی را نزدیک‌تر بیاور و واضح‌تر بگو", langNo:"آیفون این زبان را با صدا نمی‌شناسد. از Ayarlar › Genel › Klavye › Dikte اضافه کن یا بنویس", micBusy:"میکروفون مشغول است. تماس را قطع کن یا هدفون را دربیاور", net:"اینترنت نیست یا ضعیف است", testBtn:"امتحان میکروفون", testOk:"میکروفون کار می‌کند، شنیدم:", testRun:"الان یک جمله بگو…", stOpen:"میکروفون باز است، گوش می‌دهد",stSound:"صدا می‌رسد…",stWait:"میکروفون باز می‌شود…", noFa:"این گوشی صدای فارسی ندارد. خط تلفظ را خودت بخوان", stDone:"ساکت شد، ترجمه می‌کنم…", dBrowser:"مرورگر", dApp:"از آیکون باز شده", dWeb:"در Safari باز شده", dNoSR:"این مرورگر تشخیص گفتار ندارد. لینک را در Safari باز کن و Siri و دیکته را روشن کن", dSpeech:"تشخیص گفتار", dOpen:"میکروفون باز شد", dSound:"صدا می‌رسد", dMic:"خود میکروفون", dLevel:"بلندترین صدا", dQuiet:"هیچ صدایی به میکروفون نمی‌رسد", dLoud:"میکروفون کار می‌کند؛ مشکل در تشخیص گفتار است", dPerm:"اجازهٔ میکروفون نیست. Ayarlar › Safari › Mikrofon", dNow:"الان حرف بزن…" },
   en: { me:"Me", him:"Them", ear:"In my ear", them:"They speak", self:"I speak", send:"Translate", type:"Or type here…",
         hint:"Yellow when they talk, green when you talk.", heard:"They say:", mean:"Meaning:", said:"You said:", read:"Read this to them:",
         play:"Play", pron:"Say it:", listen:"Listening…", mic:"Allow the microphone in your browser settings", again:"Didn't catch that, try again",
         noSR:"This browser can't listen. Open it in Chrome or Safari, or type.", fail:"Translation isn't working, check your internet", noVoice:"Sound doesn't work on this phone",
         g:"Start conversation", gClose:"Exit", gHim:"Listening to them…", gMe:"Your turn: say your answer", gTap:"Tap «They speak» before they talk, and «I speak» before you answer",
-        title:"Talk to anyone in their language", sub:"You speak yours. Sohba shows the reply in theirs, written in letters you can read.", s1:"Pick your language and theirs", s2:"Tap “Start conversation” and put the phone between you", s3:"Read the green reply out loud", tapGo:"Tap to keep listening", safari:"Open the link in Safari itself (not from the icon) and allow the microphone and speech recognition", micDead:"The microphone didn't start. Tap the screen and try again", talkNow:"Speak now…", heardNothing:"I heard nothing. Hold the phone closer and speak clearly", langNo:"This iPhone can't recognise that language by voice. Add it in Settings › General › Keyboard › Dictation, or type", micBusy:"The microphone is busy. End any call, or take the earphones out and try again", net:"No internet, or it's too weak", testBtn:"Test the microphone", testOk:"The microphone works. I heard:", testRun:"Say any sentence now…", stOpen:"Mic open, listening",stSound:"Hearing sound…",stWait:"Opening the mic…", stDone:"Stopped talking, translating…", dBrowser:"Browser", dApp:"opened from the home-screen icon", dWeb:"opened in Safari", dNoSR:"This browser has no speech recognition. Open the link in Safari and turn on Siri and Dictation in Settings", dSpeech:"Speech recognition", dOpen:"mic opened", dSound:"hearing sound", dMic:"The microphone itself", dLevel:"loudest sound", dQuiet:"No sound reaches the microphone", dLoud:"The microphone works; the problem is speech recognition", dPerm:"Microphone not allowed. Settings › Safari › Microphone › Allow", dNow:"Speak now…" },
+        title:"Talk to anyone in their language", sub:"You speak yours. Sohba shows the reply in theirs, written in letters you can read.", s1:"Pick your language and theirs", s2:"Tap “Start conversation” and put the phone between you", s3:"Read the green reply out loud", tapGo:"Tap to keep listening", safari:"Open the link in Safari itself (not from the icon) and allow the microphone and speech recognition", micDead:"The microphone didn't start. Tap the screen and try again", talkNow:"Speak now…", heardNothing:"I heard nothing. Hold the phone closer and speak clearly", langNo:"This iPhone can't recognise that language by voice. Add it in Settings › General › Keyboard › Dictation, or type", micBusy:"The microphone is busy. End any call, or take the earphones out and try again", net:"No internet, or it's too weak", testBtn:"Test the microphone", testOk:"The microphone works. I heard:", testRun:"Say any sentence now…", stOpen:"Mic open, listening",stSound:"Hearing sound…",stWait:"Opening the mic…", noFa:"This phone has no Persian voice. Read the pronunciation line aloud", stDone:"Stopped talking, translating…", dBrowser:"Browser", dApp:"opened from the home-screen icon", dWeb:"opened in Safari", dNoSR:"This browser has no speech recognition. Open the link in Safari and turn on Siri and Dictation in Settings", dSpeech:"Speech recognition", dOpen:"mic opened", dSound:"hearing sound", dMic:"The microphone itself", dLevel:"loudest sound", dQuiet:"No sound reaches the microphone", dLoud:"The microphone works; the problem is speech recognition", dPerm:"Microphone not allowed. Settings › Safari › Microphone › Allow", dNow:"Speak now…" },
   de: { me:"Ich", him:"Gegenüber", ear:"Im Ohr", them:"Gegenüber spricht", self:"Ich spreche", send:"Übersetzen", type:"Oder hier tippen…",
         hint:"Gelb, wenn dein Gegenüber spricht. Grün, wenn du sprichst.", heard:"Sagt:", mean:"Bedeutung:", said:"Du hast gesagt:", read:"Lies das vor:",
         play:"Abspielen", pron:"Aussprache:", listen:"Ich höre zu…", mic:"Erlaube das Mikrofon in den Browser-Einstellungen", again:"Nicht verstanden, bitte nochmal",
         noSR:"Dieser Browser kann nicht zuhören. Öffne ihn in Chrome oder Safari, oder tippe.", fail:"Übersetzung geht nicht, prüfe das Internet", noVoice:"Ton funktioniert auf diesem Handy nicht",
         g:"Gespräch starten", gClose:"Beenden", gHim:"Ich höre deinem Gegenüber zu…", gMe:"Du bist dran: sag deine Antwort", gTap:"Tippe «Gegenüber spricht», bevor die andere Person redet, und «Ich spreche», bevor du antwortest",
-        title:"Sprich mit jedem in seiner Sprache", sub:"Du sprichst deine. Sohba zeigt die Antwort in seiner – in Buchstaben, die du lesen kannst.", s1:"Wähle deine Sprache und seine", s2:"Tippe auf „Gespräch starten“ und leg das Handy zwischen euch", s3:"Lies die grüne Antwort laut vor", tapGo:"Tippen, um weiter zuzuhören", safari:"Öffne den Link direkt in Safari (nicht über das Symbol) und erlaube Mikrofon und Spracherkennung", micDead:"Das Mikrofon ist nicht angegangen. Tippe auf den Bildschirm und versuch es nochmal", talkNow:"Sprich jetzt…", heardNothing:"Nichts gehört. Halte das Handy näher und sprich deutlich", langNo:"Dieses iPhone erkennt die Sprache nicht. Füge sie unter Einstellungen › Allgemein › Tastatur › Diktat hinzu oder tippe", micBusy:"Das Mikrofon ist belegt. Beende Anrufe oder nimm die Kopfhörer raus", net:"Kein Internet oder zu schwach", testBtn:"Mikrofon testen", testOk:"Das Mikrofon geht. Gehört:", testRun:"Sag jetzt einen Satz…", stOpen:"Mikrofon offen, hört zu",stSound:"Ton kommt an…",stWait:"Mikrofon geht an…", stDone:"Pause erkannt, übersetze…", dBrowser:"Browser", dApp:"über das Home-Symbol geöffnet", dWeb:"in Safari geöffnet", dNoSR:"Dieser Browser hat keine Spracherkennung. Öffne den Link in Safari und schalte Siri und Diktat ein", dSpeech:"Spracherkennung", dOpen:"Mikrofon offen", dSound:"Ton kommt an", dMic:"Das Mikrofon selbst", dLevel:"lautester Ton", dQuiet:"Am Mikrofon kommt kein Ton an", dLoud:"Das Mikrofon geht; das Problem ist die Spracherkennung", dPerm:"Mikrofon nicht erlaubt. Einstellungen › Safari › Mikrofon", dNow:"Sprich jetzt…" },
+        title:"Sprich mit jedem in seiner Sprache", sub:"Du sprichst deine. Sohba zeigt die Antwort in seiner – in Buchstaben, die du lesen kannst.", s1:"Wähle deine Sprache und seine", s2:"Tippe auf „Gespräch starten“ und leg das Handy zwischen euch", s3:"Lies die grüne Antwort laut vor", tapGo:"Tippen, um weiter zuzuhören", safari:"Öffne den Link direkt in Safari (nicht über das Symbol) und erlaube Mikrofon und Spracherkennung", micDead:"Das Mikrofon ist nicht angegangen. Tippe auf den Bildschirm und versuch es nochmal", talkNow:"Sprich jetzt…", heardNothing:"Nichts gehört. Halte das Handy näher und sprich deutlich", langNo:"Dieses iPhone erkennt die Sprache nicht. Füge sie unter Einstellungen › Allgemein › Tastatur › Diktat hinzu oder tippe", micBusy:"Das Mikrofon ist belegt. Beende Anrufe oder nimm die Kopfhörer raus", net:"Kein Internet oder zu schwach", testBtn:"Mikrofon testen", testOk:"Das Mikrofon geht. Gehört:", testRun:"Sag jetzt einen Satz…", stOpen:"Mikrofon offen, hört zu",stSound:"Ton kommt an…",stWait:"Mikrofon geht an…", noFa:"Dieses Handy hat keine persische Stimme. Lies die Aussprache-Zeile vor", stDone:"Pause erkannt, übersetze…", dBrowser:"Browser", dApp:"über das Home-Symbol geöffnet", dWeb:"in Safari geöffnet", dNoSR:"Dieser Browser hat keine Spracherkennung. Öffne den Link in Safari und schalte Siri und Diktat ein", dSpeech:"Spracherkennung", dOpen:"Mikrofon offen", dSound:"Ton kommt an", dMic:"Das Mikrofon selbst", dLevel:"lautester Ton", dQuiet:"Am Mikrofon kommt kein Ton an", dLoud:"Das Mikrofon geht; das Problem ist die Spracherkennung", dPerm:"Mikrofon nicht erlaubt. Einstellungen › Safari › Mikrofon", dNow:"Sprich jetzt…" },
 };
 const $ = s => document.querySelector(s);
 // conversation-mode state (used by refresh(), card(), speak() and the listeners)
@@ -449,11 +452,14 @@ function speak(text, code) {
     };
     if (!window.speechSynthesis) { useAudio(); return; }
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(code));
-    if (!v && code === "fa") { useAudio(); return; }          // phones rarely have a Persian voice
     const u = new SpeechSynthesisUtterance(text);
     if (v) u.voice = v;
     u.lang = LANGS[code].speech; u.rate = .92; u.volume = 1;
-    u.onend = done; u.onerror = () => { v ? done() : useAudio(); };
+    const t0 = Date.now();
+    const noFa = () => { $("#hint").textContent = T().noFa; $("#gStat").textContent = T().noFa; done(); };
+    // Google has no Persian voice, so Persian can only come from the phone itself
+    u.onend = () => { (!v && code === "fa" && Date.now() - t0 < 400) ? noFa() : done(); };
+    u.onerror = () => { v ? done() : (code === "fa" ? noFa() : useAudio()); };
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     setTimeout(() => speechSynthesis.speak(u), 120);          // after the mic has really closed
   });
@@ -475,6 +481,19 @@ function card(html, me) {
 const DOTS = '<span class="dots"><i></i><i></i><i></i></span>';
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const dirOf = c => LANGS[c].rtl ? "rtl" : "ltr";
+const langName = c => { const o = $('#mine option[value="' + c + '"]'); return o ? o.textContent : c; };
+// one row of sound buttons: each says its sentence in its own language
+function playRow(d, items) {
+  const row = document.createElement("div"); row.className = "plays";
+  for (const [text, code] of items) {
+    if (!text) continue;
+    const b = document.createElement("button"); b.className = "play" + (code === his() ? " him" : ""); b.type = "button";
+    b.innerHTML = SPK + `<span>${esc(langName(code))}</span>`;
+    b.onclick = e => { e.stopPropagation(); unlockAudio(); speak(text, code); };
+    row.appendChild(b);
+  }
+  d.appendChild(row);
+}
 
 // he spoke: his words (with tashkeel), how to say them, and what they mean in my language
 async function heardThem(text) {
@@ -487,6 +506,7 @@ async function heardThem(text) {
   d.querySelector(".src").textContent = pretty(text, h, t.rmFrom);
   d.querySelector(".pron").textContent = pronLine(text, h, t.rmFrom, m);
   d.querySelector(".mv").textContent = t.text;
+  playRow(d, [[text, h], [t.text, m]]);                 // hear how he said it, and the meaning in my language
   if ($("#auto").checked) await speak(t.text, m);       // the meaning, quietly in my ear
 }
 
@@ -501,10 +521,7 @@ async function iSaid(text) {
   d.querySelector(".say").textContent = pretty(t.text, h, t.rmTo);
   G.lastReply = t.text; G.replyAt = Date.now();          // so we don't "hear" ourselves reading it aloud
   d.querySelector(".pron").textContent = pronLine(t.text, h, t.rmTo, m);
-  const b = document.createElement("button"); b.className = "play";
-  b.innerHTML = SPK + `<span>${t0.play}</span>`;
-  b.onclick = () => { unlockAudio(); speak(t.text, h); };
-  d.appendChild(b);
+  playRow(d, [[t.text, h], [text, m]]);                 // my reply in his language first: that's the one I read to him
   if ($("#auto").checked) await speak(t.text, h);       // whisper it in my ear so I can repeat it
 }
 
@@ -700,6 +717,8 @@ document.addEventListener("visibilitychange", async () => {
 $("#btnThem").onclick = () => listen("them");
 $("#btnMe").onclick = () => listen("me");
 $("#micTest").onclick = micTest;
+// keep a copy on the phone so the app opens even when the connection drops
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 // the audio player is unlocked by taps that don't open the microphone
 $("#auto").addEventListener("change", () => { if ($("#auto").checked) unlockAudio(); });
 document.addEventListener("click", e => { if (e.target.closest(".play")) unlockAudio(); });

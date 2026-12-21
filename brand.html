@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sohba · الهوية البصرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0A0F0D; --surface:#121A16; --surface-2:#1A2620; --line:rgba(234,245,238,.09);
+          --text:#EAF5EE; --muted:#93A89C; --mint:#6EF2A8; --mint-ink:#062113; --amber:#F5C46B; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--ink); color:var(--text); font-family:"IBM Plex Sans Arabic",system-ui,sans-serif; line-height:1.7; }
+  svg { direction:ltr; }
+  .wrap { max-width:960px; margin:0 auto; padding:48px 20px 96px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom:48px; }
+  header svg { width:72px; height:72px; }
+  h1 { font-size:40px; line-height:1.1; }
+  h1 small { display:block; font-size:16px; color:var(--muted); font-weight:500; margin-top:8px; }
+  h2 { font-size:24px; margin:56px 0 8px; }
+  .lead { color:var(--muted); max-width:62ch; margin-bottom:24px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .sw { height:96px; border-radius:14px; margin-bottom:12px; border:1px solid var(--line); }
+  .card b { display:block; font-size:17px; }
+  .card code { font-family:ui-monospace,Consolas,monospace; color:var(--muted); font-size:14px; direction:ltr; display:inline-block; }
+  .card p { color:var(--muted); font-size:14px; margin-top:4px; }
+  .bar { display:flex; height:28px; border-radius:999px; overflow:hidden; margin:8px 0 24px; }
+  .bar div { display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .marks { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+  .mk { border-radius:18px; height:180px; display:grid; place-items:center; border:1px solid var(--line); }
+  .mk svg { width:96px; height:96px; }
+  .type div { margin-bottom:16px; }
+  .type .t1 { font-size:30px; font-weight:700; } .type .t2 { font-size:24px; font-weight:500; }
+  .type .t3 { font-size:18px; color:var(--mint); } .type .t4 { font-size:13px; color:var(--muted); }
+  .rules { display:grid; gap:16px; grid-template-columns:1fr 1fr; }
+  .rule { border-radius:18px; padding:20px; border:1px solid var(--line); background:var(--surface); }
+  .rule h3 { font-size:16px; margin-bottom:12px; }
+  .ok h3 { color:var(--mint); } .no h3 { color:#ff8a7a; }
+  .btn { height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:8px; }
+  ul.check { list-style:none; display:grid; gap:8px; }
+  ul.check li { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  ul.check li::before { content:"✓  "; color:var(--mint); font-weight:700; }
+  .voice { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+  @media (max-width:640px) { .rules, .voice { grid-template-columns:1fr; } h1 { font-size:32px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#F5C46B" stroke-width="3.4"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#6EF2A8" stroke-width="3.4"/></svg>
+    <h1>Sohba <span style="color:var(--muted);font-weight:500">· صُحبة</span><small>الهوية البصرية · نسخة 1 · 21/12/2026</small></h1>
+  </header>
+
+  <h2>الاسم</h2>
+  <p class="lead">صُحبة كلمة واحدة بيفهمها التلات شعوب: في العربي «صحبة»، وفي التركي «sohbet» يعني دردشة، وفي الفارسي «صحبت» يعني كلام. ودي فكرة المشروع كلها: اتنين بيتكلموا ويبقوا صحاب من غير وسيط.</p>
+  <h2>الفكرة</h2>
+  <p class="lead">Sohba مش مترجم. Sohba بيخليك ترد على أي حد بلغته انت بنفسك. عشان كده العلامة دايرتين متداخلتين: صوته (كهرماني) وصوتك (نعناعي) بيتقابلوا في عدسة واحدة. وهي برضه شكل النضارة من قدام.</p>
+  <div class="grid">
+    <div class="card"><b>هادي</b><p>خلفية غامقة، مفيش زحمة، والعين بترتاح زي العدسة.</p></div>
+    <div class="card"><b>واثق</b><p>زرار رئيسي واحد بس في كل شاشة، والباقي هادي.</p></div>
+    <div class="card"><b>إنساني</b><p>اللونين دايمًا معناهم شخصين: هو وانت.</p></div>
+  </div>
+
+  <h2>الألوان وأدوارها</h2>
+  <p class="lead">نسبة 60/30/10. اللون الكهرماني دايمًا للشخص اللي قدامك، والنعناعي دايمًا ليك وللزرار الرئيسي. ممنوع أي لون من بره الباليتة.</p>
+  <div class="bar">
+    <div style="flex:60;background:var(--ink);border:1px solid var(--line);color:var(--muted)">60%</div>
+    <div style="flex:30;background:var(--surface-2);color:var(--muted)">30%</div>
+    <div style="flex:7;background:var(--mint);color:var(--mint-ink)">10%</div>
+    <div style="flex:3;background:var(--amber)"></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="sw" style="background:#0A0F0D"></div><b>Ink · حبر</b><code>#0A0F0D</code><p>60%: الخلفية. CMYK 33 0 13 94</p></div>
+    <div class="card"><div class="sw" style="background:#121A16"></div><b>Surface · سطح</b><code>#121A16 / #1A2620</code><p>30%: الكروت والأزرار التانية. CMYK 31 0 15 90</p></div>
+    <div class="card"><div class="sw" style="background:#6EF2A8"></div><b>Mint · نعناعي</b><code>#6EF2A8</code><p>10%: انت + الزرار الرئيسي. CMYK 55 0 31 5</p></div>
+    <div class="card"><div class="sw" style="background:#F5C46B"></div><b>Amber · كهرماني</b><code>#F5C46B</code><p>الشخص اللي قدامك. CMYK 0 20 56 4</p></div>
+    <div class="card"><div class="sw" style="background:#EAF5EE"></div><b>Text · نص</b><code>#EAF5EE / #93A89C</code><p>النص الأساسي والثانوي. التباين 16:1 و 7:1 (فوق AA).</p></div>
+  </div>
+
+  <h2>العلامة</h2>
+  <p class="lead">العلامة بتشتغل على الغامق وعلى الفاتح وبلون واحد. أقل مقاس 20 بكسل. ما تتمطّش، وما تتحطش في لون من بره الباليتة.</p>
+  <div class="marks">
+    <div class="mk" style="background:#0A0F0D"><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#F5C46B" stroke-width="3.4"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#6EF2A8" stroke-width="3.4"/></svg></div>
+    <div class="mk" style="background:#6EF2A8"><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#062113" stroke-opacity=".55" stroke-width="3.4"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#062113" stroke-width="3.4"/></svg></div>
+    <div class="mk" style="background:#EAF5EE"><svg viewBox="0 0 48 48"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#0A0F0D" stroke-width="3.4"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#0A0F0D" stroke-width="3.4"/></svg></div>
+    <div class="mk" style="background:#0A0F0D"><img src="icon-512.png" alt="" style="width:120px;height:120px;border-radius:28px"></div>
+  </div>
+
+  <h2>الخط</h2>
+  <p class="lead">IBM Plex Sans Arabic بس، لأنه بيغطي العربي والفارسي والتركي والإنجليزي والألماني بنفس الروح، والتشكيل بيبان فيه نضيف.</p>
+  <div class="card type">
+    <div class="t1">مَن خوبَم مَمْنون · 30 عريض</div>
+    <div class="t2">سَلام، حالْت چَطورِه؟ · 24 متوسط</div>
+    <div class="t3">Okunuşu: man hobam mamnun · 18</div>
+    <div class="t4">Diyor ki · 13 ثانوي (أصغر مقاس مسموح)</div>
+  </div>
+
+  <h2>الشكل والأيقونات</h2>
+  <div class="grid">
+    <div class="card"><b>زوايا ناعمة</b><p>18 للكروت والزرار الرئيسي، 14 للأزرار الصغيرة، ودايرة كاملة للحبوب.</p></div>
+    <div class="card"><b>أيقونات خط</b><p>عيلة واحدة، سُمك 1.75، طرف مدوّر. لونها من دور الحاجة: كهرماني له، نعناعي ليك.</p></div>
+    <div class="card"><b>الكارت</b><p>خط رفيع على جنب الكارت بلون صاحب الكلام، فتعرف مين قال إيه من غير ما تقرا.</p></div>
+  </div>
+
+  <h2>اعمل · ما تعملش</h2>
+  <div class="rules">
+    <div class="rule ok"><h3>اعمل</h3>
+      <div class="btn" style="background:var(--mint);color:var(--mint-ink)">زرار رئيسي واحد بالنعناعي</div>
+      <div class="btn" style="background:var(--surface-2);color:var(--text);border:1px solid var(--line)">والباقي على السطح</div>
+    </div>
+    <div class="rule no"><h3>ما تعملش</h3>
+      <div class="btn" style="background:var(--mint);color:var(--mint-ink)">كله نعناعي</div>
+      <div class="btn" style="background:#3b82f6;color:#fff">لون من بره الباليتة</div>
+    </div>
+  </div>
+
+  <h2>صوت الكلام</h2>
+  <p class="lead">جمل قصيرة، أمر بسيط، من غير كلام تقني. كل شاشة بلغة اللابس بس، ومفيش لغة تالتة.</p>
+  <div class="voice">
+    <div class="card"><b>✓ Sıra sende: cevabını söyle</b><p>مباشر وقصير</p></div>
+    <div class="card"><b>✗ Konuşma tanıma oturumu başlatılıyor…</b><p>تقني وطويل</p></div>
+  </div>
+
+  <h2>اختبار «اخفي اللوجو»</h2>
+  <ul class="check">
+    <li>اللونين الكهرماني والنعناعي على حبر غامق، ومفيش تطبيق ترجمة تاني بيستعملهم.</li>
+    <li>خط على جنب الكارت بلون المتكلم.</li>
+    <li>الرد بتاعك كبير وأبيض، والنطق تحته بلون صاحبه.</li>
+    <li>شاشة المحادثة سودا تمامًا زي عدسة النضارة.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0F0D">
+<title>Sohba</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sohba">
+<style>
+  /* ===== Sohba identity =====
+     60% ink (background) · 30% surface (cards, controls) · 10% mint (the one main action + "me")
+     amber = the other person, always. One radius family: 18 (cards, main button) / 14 (controls). */
+  :root {
+    --ink:#0A0F0D; --surface:#121A16; --surface-2:#1A2620; --line:rgba(234,245,238,.09);
+    --text:#EAF5EE; --muted:#93A89C; --mint:#6EF2A8; --mint-ink:#062113; --amber:#F5C46B;
+    --r:18px; --r-s:14px;
+    --font:"IBM Plex Sans Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body { background:var(--ink); color:var(--text); font-family:var(--font); font-size:16px; line-height:1.6;
+         display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  svg { direction:ltr; flex:none; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .ear:focus-within { outline:2px solid var(--mint); outline-offset:2px; }
+
+  /* top bar */
+  .bar { display:flex; align-items:center; justify-content:space-between; padding:calc(12px + env(safe-area-inset-top)) 16px 8px; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:21px; letter-spacing:.2px; }
+  .brand svg { width:34px; height:34px; }
+  .ear { position:relative; display:flex; align-items:center; gap:8px; height:40px; padding:0 14px; border-radius:999px;
+         background:var(--surface); border:1px solid var(--line); color:var(--muted); font-size:14px; font-weight:500; cursor:pointer; }
+  .ear input { position:absolute; opacity:0; pointer-events:none; }
+  .ear svg { width:18px; height:18px; }
+  .ear:has(input:checked) { color:var(--mint-ink); background:var(--mint); border-color:var(--mint); }
+
+  /* language pair */
+  .pair { display:grid; grid-template-columns:1fr 44px 1fr; gap:8px; align-items:end; padding:8px 16px 16px; }
+  .lang { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .cap { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .cap::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--mint); }
+  .lang.him .cap::before { background:var(--amber); }
+  select { appearance:none; -webkit-appearance:none; width:100%; height:48px; background:var(--surface); color:var(--text);
+           border:1px solid var(--line); border-radius:var(--r-s); padding:0 14px; font:inherit; font-size:17px; font-weight:600; }
+  .swap { height:48px; border-radius:var(--r-s); background:var(--surface); border:1px solid var(--line); display:grid; place-items:center; color:var(--muted); }
+  .swap svg { width:20px; height:20px; }
+
+  /* conversation */
+  #log { flex:1; overflow-y:auto; padding:4px 16px 16px; display:flex; flex-direction:column; gap:16px; }
+  .empty { margin:auto 0; text-align:center; padding:8px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .empty svg { width:64px; height:64px; }
+  .empty h2 { font-size:26px; line-height:1.3; font-weight:700; }
+  .empty p { color:var(--muted); max-width:34ch; }
+  .steps { list-style:none; display:flex; flex-direction:column; gap:8px; margin-top:8px; width:100%; max-width:380px; text-align:start; }
+  .steps li { display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-s); padding:12px 14px; font-size:15px; }
+  .steps b { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); color:var(--mint); font-size:13px; flex:none; }
+
+  .msg { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; position:relative; animation:rise .35s ease backwards; }
+  .msg::before { content:""; position:absolute; top:18px; bottom:18px; inset-inline-start:-1px; width:3px; border-radius:3px; background:var(--amber); }
+  .msg.me::before { background:var(--mint); }
+  .who { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin-bottom:8px; flex-wrap:wrap; }
+  .tag { font-size:12px; font-weight:600; padding:2px 10px; border-radius:999px; background:rgba(245,196,107,.13); color:var(--amber); }
+  .me .tag { background:rgba(110,242,168,.13); color:var(--mint); }
+  .orig { color:var(--text); font-size:15px; }
+  .src { font-size:24px; line-height:1.9; font-weight:500; }
+  .say { font-size:30px; line-height:1.9; font-weight:700; color:#fff; }
+  .pron { font-size:18px; line-height:1.6; margin-top:4px; color:var(--amber); }
+  .me .pron { color:var(--mint); }
+  .pron:empty { display:none; }
+  .mean { font-size:19px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .k { display:block; color:var(--muted); font-size:13px; margin-bottom:2px; }
+  .lbl { font-size:13px; color:var(--muted); margin-top:12px; }
+  .play { margin-top:12px; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:999px;
+          background:var(--surface-2); font-size:14px; font-weight:600; color:var(--mint); }
+  .play svg { width:18px; height:18px; }
+  .dots { display:inline-flex; gap:6px; padding:10px 0; }
+  .dots i { width:8px; height:8px; border-radius:50%; background:var(--muted); animation:blink 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay:.2s; } .dots i:nth-child(3) { animation-delay:.4s; }
+  @keyframes blink { 0%,100% { opacity:.25; } 50% { opacity:1; } }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  #live { padding:0 16px; font-size:18px; text-align:center; }
+  #live:not(:empty) { padding:8px 16px; }
+  .hint { color:var(--muted); font-size:13px; text-align:center; padding:0 16px 8px; min-height:20px; }
+
+  /* bottom dock: one main action, then the manual controls */
+  .dock { padding:12px 16px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
+  .primary { height:60px; border-radius:var(--r); background:var(--mint); color:var(--mint-ink); font-size:18px; font-weight:700;
+             display:flex; align-items:center; justify-content:center; gap:10px; }
+  .primary svg { width:30px; height:30px; }
+  .primary .l1 { stroke:var(--mint-ink); } .primary .l2 { stroke:var(--mint-ink); opacity:.55; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ghost { height:50px; border-radius:var(--r-s); background:var(--surface); border:1px solid var(--line); font-size:15px; font-weight:600;
+           display:flex; align-items:center; justify-content:center; gap:8px; padding:0 8px; }
+  .ghost svg { width:18px; height:18px; }
+  #btnThem svg { color:var(--amber); } #btnMe svg { color:var(--mint); }
+  #btnThem.on { color:var(--amber); border-color:var(--amber); } #btnMe.on { color:var(--mint); border-color:var(--mint); }
+  .ghost.on svg { animation:blink 1s infinite; }
+  .typebar { display:flex; gap:8px; }
+  .typebar input { flex:1; min-width:0; height:48px; background:var(--surface); color:var(--text); border:1px solid var(--line);
+                   border-radius:var(--r-s); padding:0 14px; font:inherit; font-size:16px; }
+  .typebar input::placeholder { color:var(--muted); }
+  .send { width:48px; height:48px; border-radius:var(--r-s); background:var(--surface-2); display:grid; place-items:center; color:var(--mint); }
+  .send svg { width:20px; height:20px; }
+  [dir=rtl] .send svg { transform:scaleX(-1); }
+
+  /* conversation mode: black like the lens, only what matters */
+  #glass { position:fixed; inset:0; background:#000; display:none; flex-direction:column; z-index:10;
+           padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  #glass.on { display:flex; }
+  #gTop { display:flex; align-items:center; gap:10px; }
+  .pill { flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:44px; padding:0 16px; border-radius:999px;
+          background:#0E1411; border:1px solid var(--line); font-size:15px; font-weight:500; }
+  #gState { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #gPair { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.5px; direction:ltr; }
+  #gDot { width:10px; height:10px; border-radius:50%; background:var(--amber); animation:pingA 1.6s infinite; flex:none; }
+  #gDot.me { background:var(--mint); animation-name:pingM; }
+  #gDot.off { background:#4a4a4a; animation:none; }
+  @keyframes pingA { 0% { box-shadow:0 0 0 0 rgba(245,196,107,.55); } 100% { box-shadow:0 0 0 10px rgba(245,196,107,0); } }
+  @keyframes pingM { 0% { box-shadow:0 0 0 0 rgba(110,242,168,.55); } 100% { box-shadow:0 0 0 10px rgba(110,242,168,0); } }
+  #gClose { width:44px; height:44px; border-radius:50%; background:#0E1411; border:1px solid var(--line); display:grid; place-items:center; color:var(--muted); flex:none; }
+  #gClose svg { width:20px; height:20px; }
+  #gLog { flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; overflow:hidden; padding-top:12px; }
+  #gLog .msg { background:#0B120E; }
+  #gLog .msg:not(:last-child) { opacity:.4; }
+  #gLive { min-height:28px; text-align:center; font-size:18px; margin-top:12px; }
+  .turns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .turn { height:50px; border-radius:var(--r-s); background:#0E1411; border:1px solid var(--line); color:var(--muted); font-weight:600; font-size:15px;
+          display:flex; align-items:center; justify-content:center; gap:8px; }
+  .turn svg { width:18px; height:18px; }
+  .turn.him.act { color:var(--amber); border-color:var(--amber); }
+  .turn.me.act { color:var(--mint); border-color:var(--mint); }
+  #gTap { color:#61766a; font-size:13px; text-align:center; margin-top:8px; }
+  #gTap.wake { color:var(--amber); font-size:16px; font-weight:600; }
+
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; } }
+  @media (min-width:700px) { body { max-width:560px; margin:0 auto; border-inline:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#F5C46B" stroke-width="3.4"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#6EF2A8" stroke-width="3.4"/></svg>
+    <span>Sohba</span>
+  </div>
+  <label class="ear"><input type="checkbox" id="auto">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+    <span id="lEar"></span></label>
+</header>
+
+<section class="pair">
+  <label class="lang"><span class="cap" id="lMe"></span><select id="mine">
+    <option value="tr" selected>Türkçe</option>
+    <option value="ar">العربية</option>
+    <option value="fa">فارسی</option>
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+  </select></label>
+  <button class="swap" id="swap" aria-label="swap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>
+  </button>
+  <label class="lang him"><span class="cap" id="lHim"></span><select id="his">
+    <option value="fa" selected>فارسی</option>
+    <option value="tr">Türkçe</option>
+    <option value="ar">العربية</option>
+    <option value="en">English</option>
+    <option value="de">Deutsch</option>
+  </select></label>
+</section>
+
+<div id="glass">
+  <div id="gTop">
+    <div class="pill"><span id="gDot"></span><span id="gState"></span><span id="gPair"></span></div>
+    <button id="gClose" aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="gLog"></div>
+  <div id="gLive"></div>
+  <div class="turns">
+    <button class="turn him" id="tHim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
+    <button class="turn me" id="tMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
+  </div>
+  <div id="gTap"></div>
+</div>
+
+<main id="log">
+  <div class="empty" id="empty">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="10.5" fill="none" stroke="#F5C46B" stroke-width="2.6"/><circle cx="31" cy="24" r="10.5" fill="none" stroke="#6EF2A8" stroke-width="2.6"/></svg>
+    <h2 id="eTitle"></h2>
+    <p id="eSub"></p>
+    <ol class="steps"><li><b>1</b><span id="eS1"></span></li><li><b>2</b><span id="eS2"></span></li><li><b>3</b><span id="eS3"></span></li></ol>
+  </div>
+</main>
+<div id="live"></div>
+<div class="hint" id="hint"></div>
+<footer class="dock">
+  <button class="primary" id="gBtn">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="l2" cx="17" cy="24" r="10.5" fill="none" stroke-width="3.4"/><circle class="l1" cx="31" cy="24" r="10.5" fill="none" stroke-width="3.4"/></svg>
+    <span id="gBtnT"></span></button>
+  <div class="duo">
+    <button class="ghost" id="btnThem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="btnThemT"></span></button>
+    <button class="ghost" id="btnMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="btnMeT"></span></button>
+  </div>
+  <div class="typebar">
+    <input id="typed" autocomplete="off">
+    <button class="send" id="sendTyped"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</footer>
+
+<script>
+// ---------- languages ----------
+const LANGS = {
+  ar: { speech:"ar-EG", rtl:true  },
+  fa: { speech:"fa-IR", rtl:true  },
+  tr: { speech:"tr-TR", rtl:false },
+  en: { speech:"en-US", rtl:false },
+  de: { speech:"de-DE", rtl:false },
+};
+// every word on screen comes in the wearer's own language: only the two chosen languages ever show
+const UI = {
+  ar: { me:"انا", him:"هو", ear:"في ودني", them:"هو بيتكلم", self:"انا بتكلم", send:"ترجم", type:"أو اكتب هنا…",
+        hint:"الأصفر لما هو يتكلم، والأخضر لما انت تتكلم.", heard:"بيقولك:", mean:"يعني:", said:"انت قلت:", read:"اقراله ده:",
+        play:"شغّله بصوت", pron:"النطق:", listen:"سامع…", mic:"لازم تسمح للمايك من إعدادات المتصفح", again:"ما سمعتش كويس، جرّب تاني",
+        noSR:"المتصفح ده مش بيسمع. افتحه من Chrome أو Safari، أو اكتب في الخانة.", fail:"الترجمة مش شغالة، اتأكد من النت", noVoice:"الصوت مش شغال على الموبايل ده",
+        g:"ابدأ المحادثة", gClose:"خروج", gHim:"بسمع اللي قدامك…", gMe:"دورك: قول ردّك", gTap:"المس الشاشة عشان تبدّل بينك وبينه",
+        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع" },
+  tr: { me:"Ben", him:"O", ear:"Kulağımda", them:"O konuşuyor", self:"Ben konuşuyorum", send:"Çevir", type:"Ya da buraya yaz…",
+        hint:"Sarı: o konuşunca. Yeşil: sen konuşunca.", heard:"Diyor ki:", mean:"Anlamı:", said:"Sen dedin:", read:"Bunu ona oku:",
+        play:"Sesli oynat", pron:"Okunuşu:", listen:"Dinliyorum…", mic:"Tarayıcı ayarlarından mikrofona izin ver", again:"Duyamadım, tekrar dene",
+        noSR:"Bu tarayıcı dinleyemiyor. Chrome veya Safari'de aç ya da yaz.", fail:"Çeviri çalışmıyor, interneti kontrol et", noVoice:"Bu telefonda ses çalışmıyor",
+        g:"Sohbeti başlat", gClose:"Çıkış", gHim:"Karşındakini dinliyorum…", gMe:"Sıra sende: cevabını söyle", gTap:"Sırayı değiştirmek için ekrana dokun",
+        title:"Herkesle kendi dilinde konuş", sub:"Sen kendi dilinde söyle; Sohba cevabı onun dilinde, okuyabileceğin harflerle gösterir.", s1:"Kendi dilini ve karşındakinin dilini seç", s2:"«Sohbeti başlat»a bas, telefonu aranıza koy", s3:"Yeşil cevabı yüksek sesle oku", tapGo:"Dinlemeye devam etmek için dokun" },
+  fa: { me:"من", him:"او", ear:"در گوشم", them:"او حرف می‌زند", self:"من حرف می‌زنم", send:"ترجمه", type:"یا اینجا بنویس…",
+        hint:"زرد: وقتی او حرف می‌زند. سبز: وقتی تو حرف می‌زنی.", heard:"می‌گوید:", mean:"یعنی:", said:"تو گفتی:", read:"اینو براش بخون:",
+        play:"پخش صدا", pron:"تلفظ:", listen:"دارم گوش می‌دم…", mic:"از تنظیمات مرورگر اجازه میکروفون را بده", again:"خوب نشنیدم، دوباره امتحان کن",
+        noSR:"این مرورگر نمی‌تواند گوش کند. با Chrome یا Safari باز کن یا بنویس.", fail:"ترجمه کار نمی‌کند، اینترنت را چک کن", noVoice:"صدا روی این گوشی کار نمی‌کند",
+        g:"شروع گفتگو", gClose:"خروج", gHim:"دارم به طرف مقابل گوش می‌دم…", gMe:"نوبت توست: جوابت را بگو", gTap:"برای عوض کردن نوبت، صفحه را لمس کن",
+        title:"با هر کسی به زبان خودش حرف بزن", sub:"تو به زبان خودت بگو؛ Sohba جواب را به زبان او، با حروفی که می‌توانی بخوانی، نشان می‌دهد.", s1:"زبان خودت و طرف مقابل را انتخاب کن", s2:"«شروع گفتگو» را بزن و گوشی را بین خودتان بگذار", s3:"جواب سبز را بلند بخوان", tapGo:"برای ادامهٔ گوش دادن لمس کن" },
+  en: { me:"Me", him:"Them", ear:"In my ear", them:"They speak", self:"I speak", send:"Translate", type:"Or type here…",
+        hint:"Yellow when they talk, green when you talk.", heard:"They say:", mean:"Meaning:", said:"You said:", read:"Read this to them:",
+        play:"Play", pron:"Say it:", listen:"Listening…", mic:"Allow the microphone in your browser settings", again:"Didn't catch that, try again",
+        noSR:"This browser can't listen. Open it in Chrome or Safari, or type.", fail:"Translation isn't working, check your internet", noVoice:"Sound doesn't work on this phone",
+        g:"Start conversation", gClose:"Exit", gHim:"Listening to them…", gMe:"Your turn: say your answer", gTap:"Tap the screen to switch turns",
+        title:"Talk to anyone in their language", sub:"You speak yours. Sohba shows the reply in theirs, written in letters you can read.", s1:"Pick your language and theirs", s2:"Tap “Start conversation” and put the phone between you", s3:"Read the green reply out loud", tapGo:"Tap to keep listening" },
+  de: { me:"Ich", him:"Gegenüber", ear:"Im Ohr", them:"Gegenüber spricht", self:"Ich spreche", send:"Übersetzen", type:"Oder hier tippen…",
+        hint:"Gelb, wenn dein Gegenüber spricht. Grün, wenn du sprichst.", heard:"Sagt:", mean:"Bedeutung:", said:"Du hast gesagt:", read:"Lies das vor:",
+        play:"Abspielen", pron:"Aussprache:", listen:"Ich höre zu…", mic:"Erlaube das Mikrofon in den Browser-Einstellungen", again:"Nicht verstanden, bitte nochmal",
+        noSR:"Dieser Browser kann nicht zuhören. Öffne ihn in Chrome oder Safari, oder tippe.", fail:"Übersetzung geht nicht, prüfe das Internet", noVoice:"Ton funktioniert auf diesem Handy nicht",
+        g:"Gespräch starten", gClose:"Beenden", gHim:"Ich höre deinem Gegenüber zu…", gMe:"Du bist dran: sag deine Antwort", gTap:"Tippe auf den Bildschirm, um zu wechseln",
+        title:"Sprich mit jedem in seiner Sprache", sub:"Du sprichst deine. Sohba zeigt die Antwort in seiner – in Buchstaben, die du lesen kannst.", s1:"Wähle deine Sprache und seine", s2:"Tippe auf „Gespräch starten“ und leg das Handy zwischen euch", s3:"Lies die grüne Antwort laut vor", tapGo:"Tippen, um weiter zuzuhören" },
+};
+const $ = s => document.querySelector(s);
+// conversation-mode state (used by refresh(), card(), speak() and the listeners)
+const G = { on:false, stage:"him", lastReply:"", replyAt:0, misses:0, rec:null, lock:null, speaking:false, needTap:false, started:false };
+const mine = () => $("#mine").value;
+const his  = () => $("#his").value;
+const T = () => UI[mine()];
+function refresh() {
+  const t = T(), rtl = LANGS[mine()].rtl;
+  document.documentElement.dir = rtl ? "rtl" : "ltr";
+  document.documentElement.lang = mine();
+  $("#lMe").textContent = t.me; $("#lHim").textContent = t.him; $("#lEar").textContent = t.ear;
+  $("#btnThemT").textContent = t.them; $("#btnMeT").textContent = t.self; $("#sendTyped").setAttribute("aria-label", t.send);
+  $("#typed").placeholder = t.type;
+  $("#typed").dir = rtl ? "rtl" : "ltr";
+  $("#gBtnT").textContent = t.g; $("#gClose").setAttribute("aria-label", t.gClose);
+  if (!G.needTap) { $("#gTap").textContent = t.gTap; $("#gTap").className = ""; }
+  $("#tHim span").textContent = t.them; $("#tMe span").textContent = t.self;
+  $("#gPair").textContent = mine().toUpperCase() + " ⇄ " + his().toUpperCase();
+  if ($("#empty")) { $("#eTitle").textContent = t.title; $("#eSub").textContent = t.sub;
+    $("#eS1").textContent = t.s1; $("#eS2").textContent = t.s2; $("#eS3").textContent = t.s3; }
+}
+$("#mine").onchange = refresh; $("#his").onchange = refresh; refresh();
+$("#swap").onclick = () => { const a = mine(); $("#mine").value = his(); $("#his").value = a; refresh(); };
+$("#auto").checked = localStorage.getItem("lens-auto") === "1";
+$("#auto").onchange = () => localStorage.setItem("lens-auto", $("#auto").checked ? "1" : "0");
+
+// ---------- translation (free, no key): Google first (gives pronunciation), MyMemory as backup ----------
+async function translate(text, from, to) {
+  try {
+    const u = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=rm&sl=" + from + "&tl=" + to + "&q=" + encodeURIComponent(text);
+    const j = await (await fetch(u)).json();
+    const parts = j[0] || [];
+    const out = parts.filter(p => p[0]).map(p => p[0]).join("");
+    const rm = parts.find(p => p[0] == null && (p[2] || p[3])) || [];
+    if (out) return { text: out, rmTo: rm[2] || "", rmFrom: rm[3] || "" };
+  } catch (e) {}
+  try {
+    const u = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + from + "|" + to;
+    const j = await (await fetch(u)).json();
+    const out = j && j.responseData && j.responseData.translatedText;
+    if (out && !/MYMEMORY WARNING|QUERY LENGTH/i.test(out)) return { text: out, rmTo: "", rmFrom: "" };
+  } catch (e) {}
+  return { text: T().fail, rmTo: "", rmFrom: "" };
+}
+
+// ---------- Persian: put the vowel marks (tashkeel) on the real Persian letters, using Google's pronunciation ----------
+const FA_CONS = { "ب":["b"],"پ":["p"],"ت":["t"],"ث":["s"],"ج":["j"],"چ":["ch"],"ح":["h"],"خ":["kh"],"د":["d"],"ذ":["z"],
+  "ر":["r"],"ز":["z"],"ژ":["zh"],"س":["s"],"ش":["sh"],"ص":["s"],"ض":["z"],"ط":["t"],"ظ":["z"],"ف":["f"],"غ":["gh","q"],"ق":["gh","q"],
+  "ک":["k"],"ك":["k"],"گ":["g"],"ل":["l"],"م":["m"],"ن":["n"],"ه":["h"],"ع":["'",""],"ء":["'",""],"ئ":["'","y",""] };
+const FATHA = "َ", KASRA = "ِ", DAMMA = "ُ", SUKUN = "ْ";
+function vowelWord(w, r) {
+  r = r.toLowerCase().replace(/[^a-z']/g, "");
+  let p = 0, out = "";
+  const letters = [...w];
+  for (let i = 0; i < letters.length; i++) {
+    const ch = letters[i], next = letters[i + 1], last = i === letters.length - 1;
+    if (ch === "\u200c") { out += ch; continue; }                 // half-space
+    if (ch === "آ") { out += ch; if (r[p] === "a") p++; continue; }
+    if (ch === "ا") {
+      if (i === 0) {                                             // alef at the start carries the vowel
+        const v = r[p];
+        if (v === "e") { out += "اِ"; p++; } else if (v === "o") { out += "اُ"; p++; }
+        else if (v === "a") { out += "اَ"; p++; } else out += ch;
+      } else { out += ch; if (r[p] === "a") p++; }
+      continue;
+    }
+    if (ch === "و") {
+      if (r[p] === "v") { out += ch; p++; }
+      else if (r[p] === "u" || r[p] === "o") { out += ch; p++; continue; }
+      else { out += ch; continue; }
+    } else if (ch === "ی" || ch === "ي") {
+      if (r[p] === "y") { out += ch; p++; }
+      else if (r[p] === "i") { out += ch; p++; continue; }
+      else if (r[p] === "e" && r[p + 1] === "i") { out += ch; p += 2; continue; }
+      else { out += ch; continue; }
+    } else if (ch === "ه" && last && (r[p] === undefined)) {      // silent final h after an "e"
+      out += ch; continue;
+    } else if (FA_CONS[ch]) {
+      const opt = FA_CONS[ch].find(o => r.startsWith(o, p));
+      if (opt === undefined) return null;                         // lost track -> give up on this word
+      out += ch; p += opt.length;
+    } else { out += ch; continue; }
+    // the vowel after this consonant
+    const v = r[p];
+    if (v === "a" && next !== "ا" && next !== "آ") { out += FATHA; p++; }
+    else if (v === "e" && next !== "ی") { out += KASRA; p++; }
+    else if (v === "o" && next !== "و") { out += DAMMA; p++; }
+    else if (v && /[bcdfghjklmnpqrstvxz]/.test(v) && !last) out += SUKUN;
+  }
+  return out;
+}
+function persianTashkeel(fa, rm) {
+  if (!rm) return fa;
+  const fw = fa.split(/\s+/), rw = rm.split(/\s+/);
+  if (fw.length !== rw.length) return fa;
+  return fw.map((w, i) => {
+    const m = w.match(/^([^،.؟!?,:;]*)([،.؟!?,:;]*)$/);
+    const v = vowelWord(m[1], rw[i]);
+    return (v || m[1]) + m[2];
+  }).join(" ");
+}
+// Persian pronunciation written with Turkish letters (for someone who reads Turkish)
+function romToTurkish(rm) {
+  return rm.replace(/kh/g, "h").replace(/ch/g, "ç").replace(/sh/g, "ş").replace(/zh/g, "j")
+           .replace(/gh/g, "g").replace(/j(?![aeiou])/g, "c").replace(/\bj/g, "c").replace(/q/g, "k");
+}
+
+// ---------- Turkish -> Arabic letters (Turkish is written the way it is spoken) ----------
+function trToArabic(s) {
+  const C = { b:"ب", c:"ج", ç:"تش", d:"د", f:"ف", g:"ج", ğ:"", h:"ه", j:"ج", k:"ك", l:"ل", m:"م", n:"ن",
+              p:"ب", r:"ر", s:"س", ş:"ش", t:"ت", v:"ف", y:"ي", z:"ز" };
+  const V = { a:"ا", e:"ِ", ı:"ِ", i:"ي", o:"و", ö:"و", u:"و", ü:"و" };
+  const START = { a:"آ", e:"إ", ı:"إ", i:"إي", o:"أو", ö:"أو", u:"أو", ü:"أو" };
+  return s.toLocaleLowerCase("tr").split(/(\s+|[.,!?;:]+)/).map(w => {
+    let out = "";
+    for (let i = 0; i < w.length; i++) {
+      const ch = w[i], prev = w[i - 1];
+      if (C[ch] !== undefined) { if (ch === prev) { out += "ّ"; continue; } out += C[ch]; }
+      else if (V[ch] !== undefined) out += (i === 0) ? START[ch] : V[ch];
+      else out += ch;
+    }
+    return out;
+  }).join("").replace(/\?/g, "؟").replace(/,/g, "،");
+}
+
+// how to show a sentence in language `code` to the wearer (who speaks `me`)
+function pretty(text, code, rm) { return code === "fa" ? persianTashkeel(text, rm) : text; }
+// pronunciation written in the wearer's own alphabet (only when it helps)
+function pronLine(text, code, rm, me) {
+  const P = UI[me].pron + " ";
+  if (code === "fa" && rm && me === "tr") return P + romToTurkish(rm);
+  if (code === "fa" && rm && (me === "en" || me === "de")) return P + rm;
+  if (code === "tr" && (me === "ar" || me === "fa")) return P + trToArabic(text);
+  return "";
+}
+
+// ---------- voice out ----------
+// iPhone only lets a page play sound after a tap, so the first tap plays a silent clip and keeps that player.
+let player = null;
+function silentWav() {
+  const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function unlockAudio() {
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  if (!player) { player = new Audio(); player.src = silentWav(); player.play().catch(() => {}); }
+}
+function speak(text, code) {
+  return new Promise(res => {
+    let over = false;
+    const done = () => { if (over) return; over = true; G.speaking = false; res(); };
+    G.speaking = true; setTimeout(done, 15000);
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(code));
+    if (v) {
+      const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = LANGS[code].speech; u.rate = .92;
+      u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); return;
+    }
+    const a = player || new Audio();
+    a.onended = done; a.onerror = done;
+    a.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + code + "&q=" + encodeURIComponent(text.slice(0, 190));
+    a.play().catch(() => { $("#hint").textContent = T().noVoice; done(); });
+  });
+}
+
+// ---------- chat cards ----------
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function card(html, me) {
+  const d = document.createElement("div");
+  d.className = "msg" + (me ? " me" : ""); d.innerHTML = html;
+  const e = $("#empty"); if (e) e.remove();
+  if (G.on) {                                   // glasses mode: keep only the last 2 cards on the lens
+    $("#gLog").appendChild(d);
+    while ($("#gLog").children.length > 2) $("#gLog").firstChild.remove();
+  } else { $("#log").appendChild(d); $("#log").scrollTop = $("#log").scrollHeight; }
+  return d;
+}
+
+const DOTS = '<span class="dots"><i></i><i></i><i></i></span>';
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const dirOf = c => LANGS[c].rtl ? "rtl" : "ltr";
+
+// he spoke: his words (with tashkeel), how to say them, and what they mean in my language
+async function heardThem(text) {
+  const h = his(), m = mine(), t0 = T();
+  const d = card(`<div class="who"><span class="tag">${esc(t0.him)}</span>${t0.heard}</div>
+    <div class="src" dir="${dirOf(h)}">${esc(text)}</div>
+    <div class="pron" dir="${dirOf(m)}"></div>
+    <div class="mean" dir="${dirOf(m)}"><span class="k">${t0.mean}</span><span class="mv">${DOTS}</span></div>`, false);
+  const t = await translate(text, h, m);
+  d.querySelector(".src").textContent = pretty(text, h, t.rmFrom);
+  d.querySelector(".pron").textContent = pronLine(text, h, t.rmFrom, m);
+  d.querySelector(".mv").textContent = t.text;
+  if ($("#auto").checked) await speak(t.text, m);       // the meaning, quietly in my ear
+}
+
+// I spoke: my sentence in his language, big, for me to read out loud
+async function iSaid(text) {
+  const h = his(), m = mine(), t0 = T();
+  const d = card(`<div class="who"><span class="tag">${esc(t0.me)}</span><span class="orig" dir="${dirOf(m)}">${esc(text)}</span></div>
+    <div class="lbl">${t0.read}</div>
+    <div class="say" dir="${dirOf(h)}">${DOTS}</div>
+    <div class="pron" dir="${dirOf(m)}"></div>`, true);
+  const t = await translate(text, m, h);
+  d.querySelector(".say").textContent = pretty(t.text, h, t.rmTo);
+  G.lastReply = t.text; G.replyAt = Date.now();          // so we don't "hear" ourselves reading it aloud
+  d.querySelector(".pron").textContent = pronLine(t.text, h, t.rmTo, m);
+  const b = document.createElement("button"); b.className = "play";
+  b.innerHTML = SPK + `<span>${t0.play}</span>`;
+  b.onclick = () => { unlockAudio(); speak(t.text, h); };
+  d.appendChild(b);
+  if ($("#auto").checked) await speak(t.text, h);       // whisper it in my ear so I can repeat it
+}
+
+// ---------- speech recognition ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function listen(who) {
+  unlockAudio();
+  if (!SR) { $("#hint").textContent = T().noSR; return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = LANGS[who === "them" ? his() : mine()].speech;
+  rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  const btn = who === "them" ? $("#btnThem") : $("#btnMe");
+  btn.classList.add("on");
+  $("#hint").textContent = T().listen;
+  let final = "";
+  rec.onresult = e => {
+    let interim = "";
+    for (const r of e.results) (r.isFinal ? (final = r[0].transcript) : (interim += r[0].transcript));
+    $("#live").textContent = final || interim;
+  };
+  rec.onerror = e => { $("#hint").textContent = e.error === "not-allowed" ? T().mic : T().again; };
+  rec.onend = () => {
+    btn.classList.remove("on"); rec = null; $("#live").textContent = ""; refresh();
+    if (final.trim()) (who === "them" ? heardThem : iSaid)(final.trim());
+  };
+  rec.start();
+}
+// ---------- glasses mode: hands-free, listens all the time and switches turns by itself ----------
+// him -> (his sentence shown) -> me -> (my reply shown in his language, I read it aloud) -> him ...
+// While I read the reply aloud the mic hears it in his language; if it matches the reply, it's me, so it's skipped.
+const norm = s => s.toLowerCase().replace(/[\u064B-\u0652\u200c.,!?؟،:;"'«»()\-]/g, " ").split(/\s+/).filter(Boolean);
+function sameWords(a, b) {                          // overlap of the two word sets (Jaccard)
+  const A = new Set(norm(a)), B = new Set(norm(b));
+  if (!A.size || !B.size) return 0;
+  let n = 0; for (const w of A) if (B.has(w)) n++;
+  return n / (A.size + B.size - n);
+}
+// it's me reading the reply aloud only if: almost the same words, within 25 s, and only once per reply
+function isMyEcho(f) {
+  if (!G.lastReply || Date.now() - G.replyAt > 25000) return false;
+  if (sameWords(f, G.lastReply) < 0.75) return false;
+  G.lastReply = ""; return true;
+}
+function gShow() {
+  const t = T(), dot = $("#gDot");
+  dot.className = G.needTap ? "off" : (G.stage === "me" ? "me" : "");
+  $("#gState").textContent = G.stage === "me" ? t.gMe : t.gHim;
+  $("#tHim").classList.toggle("act", G.stage === "him"); $("#tMe").classList.toggle("act", G.stage === "me");
+  $("#gTap").textContent = G.needTap ? t.tapGo : t.gTap; $("#gTap").className = G.needTap ? "wake" : "";
+}
+function gListen() {
+  if (!G.on) return;
+  const r = new SR(); G.rec = r;
+  r.lang = LANGS[G.stage === "him" ? his() : mine()].speech;
+  r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  gShow();
+  let final = "";
+  r.onresult = e => {
+    let interim = "";
+    for (const x of e.results) (x.isFinal ? (final = x[0].transcript) : (interim += x[0].transcript));
+    $("#gLive").textContent = final || interim;
+  };
+  r.onerror = e => {
+    if (e.error !== "not-allowed" && e.error !== "service-not-allowed") return;
+    if (!G.started) { G.rec = null; gStop(); $("#hint").textContent = T().mic; return; }
+    G.needTap = true; gShow();                    // iPhone stopped the mic without a tap: wait for one
+  };
+  r.onstart = () => { G.started = true; };
+  r.onend = async () => {
+    if (G.rec !== r) return;                     // a tap already restarted it
+    G.rec = null; $("#gLive").textContent = "";
+    if (!G.on) return;
+    const f = final.trim();
+    if (f) {
+      G.misses = 0;
+      if (G.stage === "him") {
+        if (isMyEcho(f)) { /* that was me reading the reply aloud */ }
+        else { G.stage = "me"; gShow(); await heardThem(f); }
+      } else { G.stage = "him"; gShow(); await iSaid(f); }
+    } else if (G.stage === "me" && ++G.misses >= 2) { G.stage = "him"; G.misses = 0; }   // I stayed quiet
+    if (G.needTap || !G.on || G.rec) return;
+    const next = () => G.speaking ? setTimeout(next, 250) : gListen();   // never listen while the phone talks
+    setTimeout(next, 150);
+  };
+  try { r.start(); } catch (e) { setTimeout(gListen, 500); }
+}
+async function gStart() {
+  if (!SR) { $("#hint").textContent = T().noSR; return; }
+  if (rec) rec.abort();
+  unlockAudio();
+  G.on = true; G.stage = "him"; G.misses = 0; G.needTap = false; G.started = false; $("#gLog").innerHTML = "";
+  refresh();
+  $("#glass").classList.add("on");
+  try { G.lock = await navigator.wakeLock.request("screen"); } catch (e) {}   // keep the screen awake
+  gListen();
+}
+function gStop() {
+  G.on = false;
+  const r = G.rec; G.rec = null; if (r) r.abort();
+  $("#glass").classList.remove("on"); $("#gDot").className = "off";
+  if (G.lock) { G.lock.release().catch(() => {}); G.lock = null; }
+}
+$("#gBtn").onclick = gStart;
+$("#gClose").onclick = e => { e.stopPropagation(); gStop(); };
+$("#glass").onclick = e => {                     // tap anywhere = switch turns
+  if (!G.on || e.target.closest("button")) return;   // the play button just plays the sound
+  if (!G.needTap) G.stage = G.stage === "him" ? "me" : "him";
+  gTurn(G.stage);
+};
+function gTurn(stage) {                          // a tap is also what lets iPhone open the mic again
+  G.stage = stage; G.misses = 0; G.needTap = false; unlockAudio();
+  const r = G.rec; G.rec = null; if (r) r.abort();
+  $("#gLive").textContent = ""; gListen();
+}
+$("#tHim").onclick = () => G.on && gTurn("him");
+$("#tMe").onclick = () => G.on && gTurn("me");
+document.addEventListener("visibilitychange", async () => {
+  if (G.on && document.visibilityState === "visible" && !G.lock) { try { G.lock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+});
+
+$("#btnThem").onclick = () => listen("them");
+$("#btnMe").onclick = () => listen("me");
+$("#sendTyped").onclick = () => { const t = $("#typed").value.trim(); if (t) { iSaid(t); $("#typed").value = ""; } };
+$("#typed").addEventListener("keydown", e => { if (e.key === "Enter") $("#sendTyped").click(); });
+speechSynthesis.getVoices();
+</script>
+</body>
+</html>

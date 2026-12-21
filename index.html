@@ -232,7 +232,7 @@ const UI = {
         play:"شغّله بصوت", pron:"النطق:", listen:"سامع…", mic:"لازم تسمح للمايك من إعدادات المتصفح", again:"ما سمعتش كويس، جرّب تاني",
         noSR:"المتصفح ده مش بيسمع. افتحه من Chrome أو Safari، أو اكتب في الخانة.", fail:"الترجمة مش شغالة، اتأكد من النت", noVoice:"الصوت مش شغال على الموبايل ده",
         g:"ابدأ المحادثة", gClose:"خروج", gHim:"بسمع اللي قدامك…", gMe:"دورك: قول ردّك", gTap:"المس الشاشة عشان تبدّل بينك وبينه",
-        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع" },
+        title:"كلّم أي حد بلغته", sub:"انت بتتكلم بلغتك، وLens يوريك الرد بلغته مكتوب بحروف تعرف تقراها.", s1:"اختار لغتك ولغة اللي قدامك", s2:"اضغط «ابدأ المحادثة» وحط الموبايل بينكم", s3:"اقرا الرد الأخضر بصوتك", tapGo:"المس الشاشة عشان أكمّل السمع", safari:"Öffne den Link direkt in Safari (nicht über das Symbol) und erlaube Mikrofon und Spracherkennung", micDead:"Das Mikrofon ist nicht angegangen. Tippe auf den Bildschirm und versuch es nochmal", safari:"Open the link in Safari itself (not from the icon) and allow the microphone and speech recognition", micDead:"The microphone didn't start. Tap the screen and try again", safari:"لینک را از خود Safari باز کن (نه از آیکون) و اجازهٔ میکروفون را بده", micDead:"میکروفون روشن نشد. صفحه را لمس کن و دوباره امتحان کن", safari:"Bağlantıyı simgeden değil, Safari'den aç; mikrofona ve konuşma tanımaya izin ver", micDead:"Mikrofon açılmadı. Ekrana dokunup tekrar dene", safari:"افتح الرابط من Safari نفسه (مش من الأيقونة)، واسمح للمايك والتعرّف على الكلام", micDead:"المايك ما اشتغلش. المس الشاشة وجرّب تاني" },
   tr: { me:"Ben", him:"O", ear:"Kulağımda", them:"O konuşuyor", self:"Ben konuşuyorum", send:"Çevir", type:"Ya da buraya yaz…",
         hint:"Sarı: o konuşunca. Yeşil: sen konuşunca.", heard:"Diyor ki:", mean:"Anlamı:", said:"Sen dedin:", read:"Bunu ona oku:",
         play:"Sesli oynat", pron:"Okunuşu:", listen:"Dinliyorum…", mic:"Tarayıcı ayarlarından mikrofona izin ver", again:"Duyamadım, tekrar dene",
@@ -407,23 +407,33 @@ function silentWav() {
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 }
 function unlockAudio() {
-  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   if (!player) { player = new Audio(); player.src = silentWav(); player.play().catch(() => {}); }
 }
 function speak(text, code) {
   return new Promise(res => {
     let over = false;
-    const done = () => { if (over) return; over = true; G.speaking = false; res(); };
-    G.speaking = true; setTimeout(done, 15000);
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(code));
-    if (v) {
-      const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = LANGS[code].speech; u.rate = .92;
-      u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); return;
-    }
-    const a = player || new Audio();
-    a.onended = done; a.onerror = done;
-    a.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + code + "&q=" + encodeURIComponent(text.slice(0, 190));
-    a.play().catch(() => { $("#hint").textContent = T().noVoice; done(); });
+    const done = () => {
+      if (over) return; over = true; G.speaking = false; res();
+      if (G.paused) { G.paused = false; if (G.on && !G.rec && !G.needTap) gListen(); }   // mic back on
+    };
+    G.speaking = true; setTimeout(done, 20000);
+    // iPhone mutes or drops the voice while the microphone is open, so close it first
+    const r = G.rec; if (r) { G.rec = null; G.paused = true; try { r.abort(); } catch (e) {} }
+    const useAudio = () => {
+      const a = player || new Audio();
+      a.onended = done; a.onerror = done;
+      a.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + code + "&q=" + encodeURIComponent(text.slice(0, 190));
+      a.play().catch(() => { $("#hint").textContent = T().noVoice; done(); });
+    };
+    if (!window.speechSynthesis) { useAudio(); return; }
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(code));
+    if (!v && code === "fa") { useAudio(); return; }          // phones rarely have a Persian voice
+    const u = new SpeechSynthesisUtterance(text);
+    if (v) u.voice = v;
+    u.lang = LANGS[code].speech; u.rate = .92; u.volume = 1;
+    u.onend = done; u.onerror = () => { v ? done() : useAudio(); };
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    setTimeout(() => speechSynthesis.speak(u), 120);          // after the mic has really closed
   });
 }
 
@@ -495,7 +505,10 @@ function listen(who) {
     for (const r of e.results) (r.isFinal ? (final = r[0].transcript) : (interim += r[0].transcript));
     $("#live").textContent = final || interim;
   };
-  rec.onerror = e => { $("#hint").textContent = e.error === "not-allowed" ? T().mic : T().again; };
+  rec.onerror = e => {
+    const blocked = e.error === "not-allowed" || e.error === "service-not-allowed";
+    $("#hint").textContent = blocked ? (navigator.standalone ? T().safari : T().mic) : (e.error === "no-speech" ? T().again : T().again + " · " + e.error);
+  };
   rec.onend = () => {
     btn.classList.remove("on"); rec = null; $("#live").textContent = ""; refresh();
     if (final.trim()) (who === "them" ? heardThem : iSaid)(final.trim());
@@ -538,11 +551,21 @@ function gListen() {
     $("#gLive").textContent = final || interim;
   };
   r.onerror = e => {
-    if (e.error !== "not-allowed" && e.error !== "service-not-allowed") return;
-    if (!G.started) { G.rec = null; gStop(); $("#hint").textContent = T().mic; return; }
-    G.needTap = true; gShow();                    // iPhone stopped the mic without a tap: wait for one
+    G.lastErr = e.error;
+    if (e.error === "no-speech" || e.error === "aborted") return;      // normal: nobody talked, or we closed it
+    if (!G.started && (e.error === "not-allowed" || e.error === "service-not-allowed")) {
+      G.rec = null; gStop(); $("#hint").textContent = navigator.standalone ? T().safari : T().mic; return;
+    }
+    G.needTap = true; gShow();                    // wait for a tap, and show what went wrong
+    $("#gTap").textContent = T().tapGo + " · " + e.error;
   };
-  r.onstart = () => { G.started = true; };
+  r.onstart = () => { G.started = true; r.ok = true; };
+  setTimeout(() => {                             // the mic never opened: don't leave a dead screen
+    if (G.on && G.rec === r && !r.ok) {
+      G.rec = null; try { r.abort(); } catch (e) {}
+      G.needTap = true; gShow(); $("#gTap").textContent = navigator.standalone ? T().safari : T().micDead;
+    }
+  }, 6000);
   r.onend = async () => {
     if (G.rec !== r) return;                     // a tap already restarted it
     G.rec = null; $("#gLive").textContent = "";
@@ -559,17 +582,17 @@ function gListen() {
     const next = () => G.speaking ? setTimeout(next, 250) : gListen();   // never listen while the phone talks
     setTimeout(next, 150);
   };
-  try { r.start(); } catch (e) { setTimeout(gListen, 500); }
+  try { r.start(); } catch (e) { G.rec = null; G.needTap = true; gShow(); $("#gTap").textContent = T().micDead; }
 }
 async function gStart() {
   if (!SR) { $("#hint").textContent = T().noSR; return; }
   if (rec) rec.abort();
-  unlockAudio();
-  G.on = true; G.stage = "him"; G.misses = 0; G.needTap = false; G.started = false; $("#gLog").innerHTML = "";
+  G.on = true; G.stage = "him"; G.misses = 0; G.needTap = false; G.started = false; G.paused = false; $("#gLog").innerHTML = "";
   refresh();
   $("#glass").classList.add("on");
-  try { G.lock = await navigator.wakeLock.request("screen"); } catch (e) {}   // keep the screen awake
-  gListen();
+  gListen();                                     // first, while the tap still counts (iPhone needs that for the mic)
+  unlockAudio();
+  try { navigator.wakeLock.request("screen").then(l => { G.lock = l; }).catch(() => {}); } catch (e) {}   // keep the screen awake
 }
 function gStop() {
   G.on = false;
@@ -585,9 +608,9 @@ $("#glass").onclick = e => {                     // tap anywhere = switch turns
   gTurn(G.stage);
 };
 function gTurn(stage) {                          // a tap is also what lets iPhone open the mic again
-  G.stage = stage; G.misses = 0; G.needTap = false; unlockAudio();
+  G.stage = stage; G.misses = 0; G.needTap = false;
   const r = G.rec; G.rec = null; if (r) r.abort();
-  $("#gLive").textContent = ""; gListen();
+  $("#gLive").textContent = ""; gListen(); unlockAudio();
 }
 $("#tHim").onclick = () => G.on && gTurn("him");
 $("#tMe").onclick = () => G.on && gTurn("me");
